@@ -97,5 +97,5 @@ and sibling Mini-Eval) before export.
 
 - [Design notes](design-notes.md) — `model.py` and `modeling_petal_llm.py` implement
   the same math and must change together.
-- [Mini-CLI inference](../Mini-CLI/inference.md) — the exported directory is one of
+- [Petal-CLI inference](../Petal-CLI/inference.md) — the exported directory is one of
   the two formats the CLI can load.

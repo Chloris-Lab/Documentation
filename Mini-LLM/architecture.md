@@ -94,10 +94,10 @@ and shared by `sft` and `chat`. The format is **versioned per tokenizer lineage*
   `prompt.py`, `strftime_now('%Y-%m-%d')` in the template), so a long-running process
   never serves yesterday's date. Training shows the same line with dates spread over
   2024–2027: the model learns to copy the date it is given, not to remember one.
-- Mini-CLI Petal 1 models get the same treatment in `python/mini_engine.py`; what you type
-  in `mini chat` matches what the model saw in training.
+- Petal-CLI Petal 1 models get the same treatment in `python/petal_engine.py`; what you type
+  in `petal chat` matches what the model saw in training.
 - Multi-turn: Petal 1 SFT includes conversations of up to four turns (every assistant
-  answer is supervised), `chat` and Mini-CLI send the last four answered exchanges,
+  answer is supervised), `chat` and Petal-CLI send the last four answered exchanges,
   and the `digit32k` lineage has room for it at ctx 2048. Legacy lineages keep the
   single-turn behaviour.
 

@@ -102,7 +102,7 @@ Sources (all English):
   The default persona is also written three ways in `SYSTEM_PARAPHRASES`, and one of
   them replaces the canonical text on ~15 % of examples: the model learns what the
   system line *does* instead of memorising one exact string. The canonical wording
-  still dominates, because it is the one `chat`, the export template and Mini-CLI send
+  still dominates, because it is the one `chat`, the export template and Petal-CLI send
   at inference.
 - [`math_data.py`](https://github.com/Chloris-Lab/Mini-LLM/blob/main/src/mini_llm/math_data.py)
   (Petal 1 only): synthetic arithmetic and token-level skills, deterministic by seed:
