@@ -1,18 +1,18 @@
-# Mini-CLI
+# Petal-CLI
 
-Go CLI (`mini`) to download, manage and chat with Mini locally. No account, no API
+Go CLI (`petal`) to download, manage and chat with Petal locally. No account, no API
 key, no remote backend for inference.
 
-Source repository: [github.com/Chloris-Lab/Mini-CLI](https://github.com/Chloris-Lab/Mini-CLI).
+Source repository: [github.com/Chloris-Lab/Petal-CLI](https://github.com/Chloris-Lab/Petal-CLI).
 
-- `mini chat` — interactive conversation (Bubble Tea). Works offline once the model is
+- `petal chat` — interactive conversation (Bubble Tea). Works offline once the model is
   installed.
-- `mini run "prompt"` — single prompt, stdout = answer, stderr = diagnostics
+- `petal run "prompt"` — single prompt, stdout = answer, stderr = diagnostics
   (scriptable).
-- `mini models list | info | pull` — local registry, sha256 verification, atomic
+- `petal models list | info | pull` — local registry, sha256 verification, atomic
   install.
 
-Real inference is done by `python/mini_engine.py` (PyTorch + `mini_llm`), spawned as a
+Real inference is done by `python/petal_engine.py` (PyTorch + `mini_llm`), spawned as a
 child process over JSON lines on stdio. The Go binary never reimplements the network
 and never converts weights blindly — see [Inference](inference.md).
 
@@ -41,27 +41,29 @@ Prerequisites:
   [Mini-LLM](../Mini-LLM/README.md).
 
 ```
-cd Mini-CLI
-go build -o mini ./cmd/mini
-./mini --help
+cd Petal-CLI
+go build -o petal ./cmd/petal
+./petal --help
 ```
 
-Set the engine + python for real inference (auto-detected when you run from Mini-CLI
-next to Mini-LLM, no exports needed for the 70M test):
+Set the engine + python for real inference (auto-detected when you run from Petal-CLI
+next to Mini-LLM):
 
 ```bash
-# auto: finds ../Mini-LLM/.venv/bin/python and ../Mini-LLM/src + python/mini_engine.py
+# auto: finds ../Mini-LLM/.venv/bin/python and ../Mini-LLM/src + python/petal_engine.py
 # manual override only if auto-detect fails:
-export MINI_ENGINE_PATH="$PWD/python/mini_engine.py"
-export MINI_PYTHON="$PWD/../Mini-LLM/.venv/bin/python"
+export PETAL_ENGINE_PATH="$PWD/python/petal_engine.py"
+export PETAL_PYTHON="$PWD/../Mini-LLM/.venv/bin/python"
 ```
 
-`mini chat --mock` / `mini run --mock` work without any model (deterministic fake
+The previous `MINI_ENGINE_PATH` and `MINI_PYTHON` are still accepted as a fallback.
+
+`petal chat --mock` / `petal run --mock` work without any model (deterministic fake
 replies, dev only).
 
-Try the 70M assistant (native `.pt`, no install needed):
+Try Petal 1 150M (native `.pt`, no install needed):
 
 ```bash
-./mini run --model ../Mini-LLM/models/16k "What is 2+2?" --max-tokens 32
-./mini chat --model ../Mini-LLM/models/16k
+./petal run --model ../Mini-LLM/models/digit32k/150M "What is 2+2?" --max-tokens 32
+./petal chat --model ../Mini-LLM/models/digit32k/150M
 ```

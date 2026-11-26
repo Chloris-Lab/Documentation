@@ -3,12 +3,14 @@
 Each installed model is a directory:
 
 ```
-$MINI_MODELS_DIR/mini-llm-70m/
+$PETAL_MODELS_DIR/mini-llm-70m/
   manifest.json
   model.safetensors / *.pt
   config.json / tok.json
   tokenizer.json
 ```
+
+The previous `MINI_MODELS_DIR` is accepted as a fallback.
 
 `manifest.json` (when present) lists `files[{path, sha256, size}]`.
 
@@ -16,7 +18,7 @@ $MINI_MODELS_DIR/mini-llm-70m/
 
 `models list` shows `id, format (hf/native-pt/unknown), size, verified|reason`.
 `models info` works on an installed model id or on a path (for example
-`../Mini-LLM/exports/mini-llm-assistant-34M-hf`).
+`../Mini-LLM/exports/petal-1-150M-hf`).
 
 ## `models pull`
 

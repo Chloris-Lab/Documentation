@@ -24,7 +24,7 @@ quickstart and points here for the details.
                     models (.pt, tok.json)      models + suite
                                        │              │
                        ┌───────────────▼───┐   ┌──────▼─────────────┐
-                       │      Mini-CLI     │   │      Mini-Eval     │
+                       │     Petal-CLI     │   │      Mini-Eval     │
                        │  local chat/run   │   │  scores against    │
                        │  (Go + Python)    │   │  reference models  │
                        └───────────────────┘   └────────────────────┘
@@ -37,8 +37,8 @@ quickstart and points here for the details.
 - **[Mini-Eval](Mini-Eval/README.md)** — the evaluation repository. Runs the models
   against reference models (Pythia, ...) with `lm-evaluation-harness` and produces
   comparable scores, reports and plots.
-- **[Mini-CLI](Mini-CLI/README.md)** — the local CLI. `mini chat`, `mini run` and
-  `mini models` talk to a model on your machine through a small Python engine. No
+- **[Petal-CLI](Petal-CLI/README.md)** — the local CLI. `petal chat`, `petal run` and
+  `petal models` talk to a model on your machine through a small Python engine. No
   account, no API key, no remote inference.
 
 The repositories are siblings on disk:
@@ -47,14 +47,14 @@ The repositories are siblings on disk:
 Mini/
 ├── Mini-LLM/        (source repository: github.com/Chloris-Lab/Mini-LLM)
 ├── Mini-Eval/       (source repository: github.com/Chloris-Lab/Mini-Eval)
-├── Mini-CLI/        (source repository: github.com/Chloris-Lab/Mini-CLI)
+├── Petal-CLI/       (source repository: github.com/Chloris-Lab/Petal-CLI)
 └── Documentation/   (this repository)
 ```
 
 ## Start here
 
-- **I want to chat with a model locally** → [Mini-CLI](Mini-CLI/README.md), then
-  [usage](Mini-CLI/usage.md). Works with the checkpoints already in Mini-LLM.
+- **I want to chat with a model locally** → [Petal-CLI](Petal-CLI/README.md), then
+  [usage](Petal-CLI/usage.md). Works with the checkpoints already in Mini-LLM.
 - **I want to understand the models** → [Mini-LLM architecture](Mini-LLM/architecture.md).
 - **I want to train / continue training** → [Mini-LLM training](Mini-LLM/training.md)
   and [cloud GPU](Mini-LLM/cloud-gpu.md).
@@ -78,4 +78,4 @@ Mini/
 | ------------------------- | -------------------------------------------------------------------- |
 | [Mini-LLM](Mini-LLM/)     | Model architecture, training pipeline, checkpoints, data, export      |
 | [Mini-Eval](Mini-Eval/)   | Evaluation protocol, workflow, native backend, results                |
-| [Mini-CLI](Mini-CLI/)     | CLI usage, inference engine, model storage, configuration file        |
+| [Petal-CLI](Petal-CLI/)   | CLI usage, inference engine, model storage, configuration file        |
