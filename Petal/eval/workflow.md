@@ -17,19 +17,18 @@ cloning anything.
 | `fingerprint MODEL`            | Prints the SHA-256 values to copy into `models.yaml`           |
 | `check MODEL [--device cuda]`  | Batch invariance, device agreement with cpu, untrained control |
 | `run SUITE MODEL... [--all]`   | Evaluates models, saves each run in `results/`, rebuilds reports |
-| `report SUITE`                 | Rebuilds `reports/<suite>_private.md` and `reports/<suite>_public.md` (+ plots, HTML) from existing results |
+| `report SUITE`                 | Rebuilds `reports/<suite>_private.md` and `reports/<suite>_public.md` (+ plots) from existing results |
 
 Regular workflow: `run` always rebuilds the two reports from the latest runs, so a
 benchmark never ends without images:
 
-- `reports/<suite>_private.md` (+ `_vs_tokens.png` / `_vs_params.png`, HTML) — every
+- `reports/<suite>_private.md` (+ `_vs_tokens.png` / `_vs_params.png`) — every
   registered model, including the mini 150M;
-- `reports/<suite>_public.md` (+ `_vs_tokens.png` / `_vs_params.png`, HTML) — references
+- `reports/<suite>_public.md` (+ `_vs_tokens.png` / `_vs_params.png`) — references
   plus the models flagged `public: true` in the registry (the Petal release);
   mini-llm, its internal alpha, stays private.
 
-The previous report and its plots are moved to
-`reports/history/<suite>/<generation date>/` — no evaluation replaces an older one.
+Each rebuild overwrites the two markdown files and their four plots.
 Use `--no-report` to skip it, and `report` alone to rebuild from existing results.
 
 Useful options for `run`:

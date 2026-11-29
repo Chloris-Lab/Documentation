@@ -59,7 +59,6 @@ assistant can be evaluated immediately. Runs with `--allow-unpinned` are marked
 `run` always rebuilds **two reports** from the latest runs —
 `reports/<suite>_private.md` (all models) and `reports/<suite>_public.md`
 (references plus the Petal release, `public: true` in the registry) — so a
-benchmark never ends without images; previous reports go to
-`reports/history/<suite>/<date>/` and the interactive `<suite>_private.html` /
-`<suite>_public.html` versions are written alongside. Use `--no-report` to skip
-it, and `report` alone to rebuild from existing results.
+benchmark never ends without images. Each rebuild overwrites the two markdown
+files and their four plots. Use `--no-report` to skip it, and `report` alone to
+rebuild from existing results.
