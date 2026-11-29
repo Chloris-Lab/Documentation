@@ -15,9 +15,9 @@ The report is generated in **two renderings**, from the same runs, both committe
 - `reports/<suite>_public.md` (+ `<suite>_public_vs_tokens.png`, `<suite>_public_vs_params.png`) — references plus the models flagged `public: true` in the registry (the Petal release); mini-llm, its internal alpha, stays private.
 
 Each rebuild overwrites these files in place; the underlying runs in `results/` are
-never overwritten, so any report can be reconstructed from them. Plots label each
-model directly with a distinct colour; a model with no published token count sits at
-an `unknown` tick. See [Workflow](workflow.md) for when they are rebuilt.
+never overwritten, so any report can be reconstructed from them. Each plot has one
+legend mapping colours to models; a model with no published token count sits at an
+`unknown` tick. See [Workflow](workflow.md) for when they are rebuilt.
 
 ## Tests
 
