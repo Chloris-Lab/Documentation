@@ -19,24 +19,22 @@ quickstart and points here for the details.
                        │  training from scratch (PyTorch, CUDA)     │
                        │  tokenizer → data → pretrain → format →    │
                        │  sft → checkpoints (.pt) → HF export       │
+                       │  + evaluation against reference models     │
                        └───────────────┬──────────────┬─────────────┘
                                        │              │
-                    models (.pt, tok.json)      models + suite
+                    models (.pt, tok.json)      scores + reports
                                        │              │
                        ┌───────────────▼───┐   ┌──────▼─────────────┐
-                       │     Petal-CLI     │   │      Mini-Eval     │
-                       │  local chat/run   │   │  scores against    │
-                       │  (Go + Python)    │   │  reference models  │
+                       │     Petal-CLI     │   │  petal-eval (same   │
+                       │  local chat/run   │   │  repository)        │
+                       │  (Go + Python)    │   │  protocol v3        │
                        └───────────────────┘   └────────────────────┘
 ```
 
 - **[Mini-LLM](Mini-LLM/README.md)** — the training repository. Everything is implemented
   from scratch: BPE tokenizer, data preparation, the transformer decoder architecture,
   pretraining, the format stage, supervised fine-tuning, chat, and export to Hugging
-  Face format.
-- **[Mini-Eval](Mini-Eval/README.md)** — the evaluation repository. Runs the models
-  against reference models (Pythia, ...) with `lm-evaluation-harness` and produces
-  comparable scores, reports and plots.
+  Face format. Evaluation is integrated in `src/mini_llm/eval/`.
 - **[Petal-CLI](Petal-CLI/README.md)** — the local CLI. `petal chat`, `petal run` and
   `petal models` talk to a model on your machine through a small Python engine. No
   account, no API key, no remote inference.
@@ -44,9 +42,7 @@ quickstart and points here for the details.
 The repositories are siblings on disk:
 
 ```
-Mini/
 ├── Mini-LLM/        (source repository: github.com/Chloris-Lab/Mini-LLM)
-├── Mini-Eval/       (source repository: github.com/Chloris-Lab/Mini-Eval)
 ├── Petal-CLI/       (source repository: github.com/Chloris-Lab/Petal-CLI)
 └── Documentation/   (this repository)
 ```
@@ -58,8 +54,8 @@ Mini/
 - **I want to understand the models** → [Mini-LLM architecture](Mini-LLM/architecture.md).
 - **I want to train / continue training** → [Mini-LLM training](Mini-LLM/training.md)
   and [cloud GPU](Mini-LLM/cloud-gpu.md).
-- **I want to evaluate a model** → [Mini-Eval workflow](Mini-Eval/workflow.md) and the
-  [protocol](Mini-Eval/protocol.md).
+- **I want to evaluate a model** → [Evaluation](Mini-LLM/eval/README.md), its
+  [workflow](Mini-LLM/eval/workflow.md) and the [protocol](Mini-LLM/eval/protocol.md).
 
 ## Conventions
 
@@ -76,6 +72,5 @@ Mini/
 
 | Category                  | What it documents                                                    |
 | ------------------------- | -------------------------------------------------------------------- |
-| [Mini-LLM](Mini-LLM/)     | Model architecture, training pipeline, checkpoints, data, export      |
-| [Mini-Eval](Mini-Eval/)   | Evaluation protocol, workflow, native backend, results                |
+| [Mini-LLM](Mini-LLM/)     | Model architecture, training pipeline, checkpoints, data, export, evaluation |
 | [Petal-CLI](Petal-CLI/)   | CLI usage, inference engine, model storage, configuration file        |

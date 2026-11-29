@@ -162,7 +162,7 @@ The 1.0 presets (`34M`, `70M`) are unchanged and their checkpoints still load wi
   excluded).
 - **Comparing across tokenizers.** Val losses of the 16k and 32k lineages are **not
   comparable** (predicting among 32k tokens is a different task). Compare with bits
-  per byte instead — see the `wikitext` column in [Mini-Eval](../Mini-Eval/protocol.md).
+  per byte instead — see the `wikitext` column in [eval protocol](eval/protocol.md).
 
 ## Format stage
 
@@ -230,7 +230,7 @@ instead of materializing them all at once.
 - `--resume` needs the same `--teacher/--kd-weight/--kd-temp`; the settings are
   stored in the `.state.pt` and a mismatch is refused.
 - Keep the converted teacher as `teacher-150M-base.pt`. The canonical
-  `mini-llm-base-150M-34332steps.pt` has a pinned `sha256` in Mini-Eval, and
+  `mini-llm-base-150M-34332steps.pt` has a pinned `sha256` in the eval registry, and
   re-saving it with the conversion changes its bytes. `pack` only archives the
   Petal 1 `petal-*` patterns and the legacy `mini-llm-*` ones, so the teacher
   is not shipped.

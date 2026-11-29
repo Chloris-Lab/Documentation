@@ -14,7 +14,8 @@ Training runs on NVIDIA GPUs (CUDA). Source repository:
 > Training scale translates directly into output quality: base val loss drops from
 > 3.030 (70M, ~1.4B tokens) to 2.941 (150M, ~4.5B tokens) — larger models are markedly
 > more fluent and better formatted. Conformance and factual accuracy are tracked
-> continuously with [Mini-Eval](https://github.com/Chloris-Lab/Mini-Eval).
+> continuously with the [evaluation suite](eval/README.md), which runs from this
+> repository once a checkpoint exists.
 
 ## Pages
 

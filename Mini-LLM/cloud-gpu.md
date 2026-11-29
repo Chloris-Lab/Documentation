@@ -22,7 +22,7 @@ cloud/run.sh train   # 53,375 steps, background, adds --resume automatically
 cloud/run.sh midtrain # 600-step format stage on that base, background
 cloud/run.sh sft     # 1 epoch, 15% replay, on the format-stage base when it exists
 cloud/run.sh eval    # protocol v3 suite, on the pod GPU
-cloud/run.sh test    # pytest, training repo + sibling Mini-Eval
+cloud/run.sh test    # pytest, training + eval
 cloud/run.sh export-hf # tests, then export base + assistant
 cloud/run.sh status
 cloud/run.sh pack
@@ -118,17 +118,16 @@ environment and the vocab and data guards are in place before `prep` is started.
 - `sft` passes the base checkpoint explicitly
   (`models/<lineage>/<SIZE>/petal-<version>-<SIZE>-base-<STEPS>steps.pt`): automatic selection
   ranks by step count, which can pick another size (70M, 150M).
-- `eval` runs the `small_lm` suite on protocol v3 (`mini-llm-150M-base` + the four
-  HF references, five models by default; CUDA, full test sets) from the sibling
-  `../Mini-Eval` checkout (`MINI_EVAL_DIR` overrides the path). It never runs
-  automatically after training — it is a separate command. `mini-eval check` only
-  applies to native models, so it runs only when `EVAL_CHECK` is set (e.g. the Petal
-  package once it exists). The evaluated models can be overridden with `EVAL_MODELS`
-  (e.g. `EVAL_MODELS="mini-llm-150M-base pythia-70m-step143000"`). It needs
-  `uv sync --extra native` in Mini-Eval; `mini-eval` itself refuses to run anywhere
-  but Linux.
-- `test` runs `uv run pytest` in this repository and, when the sibling `../Mini-Eval`
-  checkout exists on Linux (`uv sync --extra native` there first), its suite too.
+- `eval` is the optional final step of a manual training session. It runs the
+  `small_lm` suite on protocol v3 (`petal-1-150M-local` + the four HF references;
+  CUDA, full test sets) from this repository, with `--allow-unpinned` so the freshly
+  trained checkpoint is usable immediately. Provisional runs are flagged in the
+  report; see [Evaluation](eval/README.md) to publish a pinned number. It never runs
+  automatically. `petal-eval check` only applies to native models, so it runs only
+  when `EVAL_CHECK` is set. Models can be overridden with `EVAL_MODELS`
+  (e.g. `EVAL_MODELS="petal-1-150M-local pythia-70m-step143000"`). The CLI refuses to
+  run anywhere but Linux.
+- `test` runs `uv run pytest` for the whole repository, including the eval tests.
   `export-hf` runs it first, then exports
   the base and assistant of the configured `SIZE`; `export` also checks native/HF
   logit parity on its own.
