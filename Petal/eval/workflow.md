@@ -6,7 +6,7 @@ that scores a model on the server.
 
 Training stays a sequence of commands typed by hand. Once the assistant exists,
 `cloud/run.sh eval` is the optional last step: it evaluates `petal-1-150M-local`
-and the four references with `--allow-unpinned`, without committing, pulling or
+and the five references with `--allow-unpinned`, without committing, pulling or
 cloning anything.
 
 ## Command reference

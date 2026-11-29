@@ -44,10 +44,11 @@ uv run pytest
 command above stays safe by default.
 
 `cloud/run.sh eval` is the optional final step of a manual training session. It
-runs `small_lm` on `petal-1-150M-local` plus the four references with
+runs `small_lm` on `petal-1-150M-local` plus the five references with
 `--allow-unpinned`; nothing is committed or pulled first.
 
-The line-up in `models.yaml` is four HF references, the legacy 1.0
+The line-up in `models.yaml` is five HF references (including `gpt2-small`, whose
+`tokens_seen` is an estimate), the legacy 1.0
 `mini-llm-150M-base`, the two pinned native Petal checkpoints
 (`petal-1-150M-base` and `petal-1-150M`), and `petal-1-150M-local`: the same
 checkpoint as `petal-1-150M`, but without a sha256 pin, so a freshly trained
