@@ -14,21 +14,20 @@ quickstart and points here for the details.
 ## The project
 
 ```
-                       ┌────────────────────────────────────────────┐
-                       │                 Mini-LLM                   │
-                       │  training from scratch (PyTorch, CUDA)     │
-                       │  tokenizer → data → pretrain → format →    │
-                       │  sft → checkpoints (.pt) → HF export       │
-                       │  + evaluation against reference models     │
-                       └───────────────┬──────────────┬─────────────┘
-                                       │              │
-                    models (.pt, tok.json)      scores + reports
-                                       │              │
-                       ┌───────────────▼───┐   ┌──────▼─────────────┐
-                       │     Petal-CLI     │   │  petal-eval (same   │
-                       │  local chat/run   │   │  repository)        │
-                       │  (Go + Python)    │   │  protocol v3        │
-                       └───────────────────┘   └────────────────────┘
+                        ┌──────────────────────────────────────────────────────────┐
+                        │         Mini-LLM + petal-eval (same repository)          │
+                        │          training from scratch (PyTorch, CUDA)           │
+                        │      tokenizer → data → pretrain → sft → HF export       │
+                        │       + evaluation: protocol v3, scores + reports        │
+                        └───────────────┬───────────────────────────┬──────────────┘
+                                        │                           │
+                             models (.pt, tok.json)          model metadata
+                                        │                           │
+                            ┌───────────▼───────────┐   ┌───────────▼───────────┐
+                            │       Petal-CLI       │   │          web/         │
+                            │    local chat / run   │   │   browser → Go API →  │
+                            │     (Go + Python)     │   │    provider (fake)    │
+                            └───────────────────────┘   └───────────────────────┘
 ```
 
 - **[Mini-LLM](Mini-LLM/README.md)** — the training repository. Everything is implemented
@@ -38,14 +37,22 @@ quickstart and points here for the details.
 - **[Petal-CLI](Petal-CLI/README.md)** — the local CLI. `petal chat`, `petal run` and
   `petal models` talk to a model on your machine through a small Python engine. No
   account, no API key, no remote inference.
+- **[web](web/README.md)** — the browser chat UI. A SvelteKit frontend and a Go SSE
+  API in one independent git repository (`GautierPicon/web`). No inference backend is
+  connected yet: see [Inference](web/inference.md).
 
 The repositories are siblings on disk:
 
 ```
 ├── Mini-LLM/        (source repository: github.com/Chloris-Lab/Mini-LLM)
 ├── Petal-CLI/       (source repository: github.com/Chloris-Lab/Petal-CLI)
+├── web/             (source repository: github.com/GautierPicon/web)
 └── Documentation/   (this repository)
 ```
+
+`web/` is independent of the lab repositories: no shared code, no path dependency, and
+no inference wired up yet. Its quickstart lives in its own README; the details live in
+the pages under [web/](web/README.md).
 
 ## Start here
 
@@ -56,6 +63,9 @@ The repositories are siblings on disk:
   and [cloud GPU](Mini-LLM/cloud-gpu.md).
 - **I want to evaluate a model** → [Evaluation](Mini-LLM/eval/README.md), its
   [workflow](Mini-LLM/eval/workflow.md) and the [protocol](Mini-LLM/eval/protocol.md).
+- **I want to use the web chat** → [web](web/README.md), then
+  [architecture](web/architecture.md) and [inference](web/inference.md) for what is
+  not connected yet.
 
 ## Conventions
 
@@ -66,7 +76,9 @@ The repositories are siblings on disk:
 - The code repositories are the source of truth for their own code. When a page
   describes behaviour that lives in code, it points to the exact file. If you change
   the code and the page becomes wrong, fix the page in the same session.
-- Code repositories keep only: role, prerequisites, quickstart, link here.
+- Code repositories keep only: role, prerequisites, quickstart, link here. The web
+  repository follows the same rule: its README is the quickstart, this hub holds the
+  detail pages.
 
 ## Repository map
 
@@ -74,3 +86,4 @@ The repositories are siblings on disk:
 | ------------------------- | -------------------------------------------------------------------- |
 | [Mini-LLM](Mini-LLM/)     | Model architecture, training pipeline, checkpoints, data, export, evaluation |
 | [Petal-CLI](Petal-CLI/)   | CLI usage, inference engine, model storage, configuration file        |
+| [web](web/)               | Browser UI, Go API, SSE contract, local storage, inference provider   |
