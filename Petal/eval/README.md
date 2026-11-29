@@ -48,7 +48,7 @@ runs `small_lm` on `petal-1-150M-local` plus the five references with
 `--allow-unpinned`; nothing is committed or pulled first.
 
 The line-up in `models.yaml` is five HF references (including `gpt2-small`, whose unknown `tokens_seen` is
-shown as `unknown` and excluded from the tokens plot), the legacy 1.0
+shown as `unknown` and placed at a dedicated `unknown` tick on the tokens plot), the legacy 1.0
 `mini-llm-150M-base`, the two pinned native Petal checkpoints
 (`petal-1-150M-base` and `petal-1-150M`), and `petal-1-150M-local`: the same
 checkpoint as `petal-1-150M`, but without a sha256 pin, so a freshly trained
