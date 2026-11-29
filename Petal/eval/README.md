@@ -57,7 +57,7 @@ assistant can be evaluated immediately. Runs with `--allow-unpinned` are marked
 `petal-eval fingerprint petal-1-150M` into `models.yaml` and re-run.
 
 `run` always rebuilds **two reports** from the latest runs —
-`reports/<suite>_private.md` (all models) and `reports/<suite>_public.md`
+`reports/private/<suite>_private.md` (all models) and `reports/public/<suite>_public.md`
 (references plus the Petal release, `public: true` in the registry) — so a
 benchmark never ends without images. Each rebuild overwrites the two markdown
 files and their four plots. Use `--no-report` to skip it, and `report` alone to
