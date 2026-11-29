@@ -56,9 +56,9 @@ assistant can be evaluated immediately. Runs with `--allow-unpinned` are marked
 **provisional** in the report. To publish a number, copy the values from
 `petal-eval fingerprint petal-1-150M` into `models.yaml` and re-run.
 
-`run` always rebuilds **two reports** from the latest runs —
-`reports/private/<suite>_private.md` (all models) and `reports/public/<suite>_public.md`
-(references plus the Petal release, `public: true` in the registry) — so a
-benchmark never ends without images. Each rebuild overwrites the two markdown
+`run` always rebuilds **four report variants** from the latest runs: `private` and
+`public`, each in a `with_base` and a `without_base` folder. The `with_base` variants
+carry the note "The assistant is evaluated in base format, not a verdict of chat
+quality"; the `without_base` variants remove only `petal-1-150M-base`. Each rebuild overwrites the two markdown
 files and their four plots. Use `--no-report` to skip it, and `report` alone to
 rebuild from existing results.

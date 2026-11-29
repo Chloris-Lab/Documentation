@@ -17,18 +17,18 @@ cloning anything.
 | `fingerprint MODEL`            | Prints the SHA-256 values to copy into `models.yaml`           |
 | `check MODEL [--device cuda]`  | Batch invariance, device agreement with cpu, untrained control |
 | `run SUITE MODEL... [--all]`   | Evaluates models, saves each run in `results/`, rebuilds reports |
-| `report SUITE`                 | Rebuilds `reports/private/<suite>_private.md` and `reports/public/<suite>_public.md` (+ plots) from existing results |
+| `report SUITE`                 | Rebuilds four report variants (`private`/`public` × `with_base`/`without_base`, + plots) from existing results |
 
-Regular workflow: `run` always rebuilds the two reports from the latest runs, so a
+Regular workflow: `run` always rebuilds the four report variants from the latest runs, so a
 benchmark never ends without images:
 
-- `reports/private/<suite>_private.md` (+ `_vs_tokens.png` / `_vs_params.png`) — every
+- `reports/private/{with_base,without_base}/<suite>_private.md` (+ plots) — every
   registered model, including the mini 150M;
-- `reports/public/<suite>_public.md` (+ `_vs_tokens.png` / `_vs_params.png`) — references
+- `reports/public/{with_base,without_base}/<suite>_public.md` (+ plots) — references
   plus the models flagged `public: true` in the registry (the Petal release);
   mini-llm, its internal alpha, stays private.
 
-Each rebuild overwrites the two markdown files and their four plots.
+Each rebuild overwrites the four markdown files and their eight plots. The `with_base` variants note that the assistant is evaluated in base format, not as a verdict of chat quality.
 Use `--no-report` to skip it, and `report` alone to rebuild from existing results.
 
 Useful options for `run`:

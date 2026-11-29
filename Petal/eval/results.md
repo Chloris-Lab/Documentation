@@ -9,12 +9,12 @@ results/<model>/<suite>/<timestamp>/
 
 Runs are never overwritten. `report` uses the latest run of each model and suite.
 
-The report is generated in **two renderings**, from the same runs, both committed:
+The report is generated in **four variants**, from the same runs, all committed:
 
-- `reports/private/<suite>_private.md` (+ `<suite>_private_vs_tokens.png`, `<suite>_private_vs_params.png`) — every registered model, including the mini ones.
-- `reports/public/<suite>_public.md` (+ `<suite>_public_vs_tokens.png`, `<suite>_public_vs_params.png`) — references plus the models flagged `public: true` in the registry (the Petal release); mini-llm, its internal alpha, stays private.
+- `reports/private/{with_base,without_base}/<suite>_private.md` (+ plots) — every registered model, including the mini ones.
+- `reports/public/{with_base,without_base}/<suite>_public.md` (+ plots) — references plus the models flagged `public: true` in the registry (the Petal release); mini-llm, its internal alpha, stays private.
 
-Each rebuild overwrites these files in place; the underlying runs in `results/` are
+The `without_base` variants remove only `petal-1-150M-base`; the `with_base` variants carry the note "The assistant is evaluated in base format, not a verdict of chat quality." Each rebuild overwrites these files in place; the underlying runs in `results/` are
 never overwritten, so any report can be reconstructed from them. Each plot has one
 legend mapping colours to models; a model with no published token count sits at an
 `unknown` tick. See [Workflow](workflow.md) for when they are rebuilt.
