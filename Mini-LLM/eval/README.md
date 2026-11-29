@@ -40,6 +40,9 @@ uv run petal-eval report small_lm
 uv run pytest
 ```
 
+`--all` excludes `petal-1-150M-local` unless `--allow-unpinned` is passed, so the
+command above stays safe by default.
+
 `cloud/run.sh eval` is the optional final step of a manual training session. It
 runs `small_lm` on `petal-1-150M-local` plus the four references with
 `--allow-unpinned`; nothing is committed or pulled first.

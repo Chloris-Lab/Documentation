@@ -38,7 +38,7 @@ Useful options for `run`:
 | ------------------ | ------------------------------------------------------------------------ |
 | `--device`         | `cuda` on the GPU server; `cpu` only for debugging (the device is recorded and the report flags mixed runs) |
 | `--limit N`        | Truncates the number of examples (smoke tests only)                      |
-| `--allow-unpinned` | Allows a checkpoint without a sha256 pin, for a local run; the report marks the numbers as provisional |
+| `--allow-unpinned` | Allows a checkpoint without a sha256 pin, for a local run; also includes `petal-1-150M-local` in `--all`. The report marks those numbers as provisional |
 | `--require-clean`  | Optional: refuses to run unless the tree is committed (`results/`/`reports/` excluded) |
 
 Typical sequence:
