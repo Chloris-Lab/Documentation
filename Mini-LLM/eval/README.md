@@ -1,0 +1,61 @@
+# Evaluation
+
+Evaluation of the models trained in [Mini-LLM](../README.md) against reference
+models (Pythia, SmolLM2, Gemma 3) with
+[lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness). It is
+part of Mini-LLM, not a separate checkout: the code is `src/mini_llm/eval/`, the
+config is `models.yaml` and `suites/`, and the outputs are `results/` and `reports/`.
+One `uv sync`, one environment, one CLI: `petal-eval`.
+
+**Server only.** Protocol v3 numbers are produced on the Linux GPU server (CUDA).
+The `petal-eval` CLI refuses to run elsewhere; the tests run anywhere.
+
+## Pages
+
+| Page                          | Content                                                          |
+| ----------------------------- | ---------------------------------------------------------------- |
+| [Protocol](protocol.md)       | The rules that make every number comparable (v3)                 |
+| [Workflow](workflow.md)       | `list`, `fingerprint`, `check`, `run`, `report`; adding a model  |
+| [Backend](backend.md)         | How native `.pt` models are evaluated without an export step     |
+| [Results](results.md)         | Where runs are stored and what a report contains                 |
+
+## Setup
+
+On the server, clone Mini-LLM once and run `uv sync`. The native checkpoints are
+read from `models/` by default. To point elsewhere, set `PETAL_EVAL_MODELS_DIR`
+(legacy `MINI_EVAL_MODELS_DIR` still works) or create a gitignored `local.yaml`
+from `local.example.yaml`.
+
+There is no extra to install and no sibling repository to clone. Adding a model
+only means adding an entry to `models.yaml`.
+
+## Commands
+
+```
+cloud/run.sh eval
+uv run petal-eval list
+uv run petal-eval run smoke pythia-70m-step143000 --device cuda
+uv run petal-eval run small_lm --all --device cuda
+uv run petal-eval report small_lm
+uv run pytest
+```
+
+`cloud/run.sh eval` is the optional final step of a manual training session. It
+runs `small_lm` on `petal-1-150M-local` plus the four references with
+`--allow-unpinned`; nothing is committed or pulled first.
+
+The line-up in `models.yaml` is four HF references, the legacy 1.0
+`mini-llm-150M-base`, the two pinned native Petal checkpoints
+(`petal-1-150M-base` and `petal-1-150M`), and `petal-1-150M-local`: the same
+checkpoint as `petal-1-150M`, but without a sha256 pin, so a freshly trained
+assistant can be evaluated immediately. Runs with `--allow-unpinned` are marked
+**provisional** in the report. To publish a number, copy the values from
+`petal-eval fingerprint petal-1-150M` into `models.yaml` and re-run.
+
+`run` always rebuilds **two reports** from the latest runs —
+`reports/<suite>_private.md` (all models) and `reports/<suite>_public.md`
+(references plus the Petal release, `public: true` in the registry) — so a
+benchmark never ends without images; previous reports go to
+`reports/history/<suite>/<date>/` and the interactive `<suite>_private.html` /
+`<suite>_public.html` versions are written alongside. Use `--no-report` to skip
+it, and `report` alone to rebuild from existing results.

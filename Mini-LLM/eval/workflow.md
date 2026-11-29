@@ -1,8 +1,13 @@
 # Workflow
 
-Protocol v3 runs on the Linux GPU server only: the package refuses to import on
-macOS, so every command below — `pytest` included — runs on the server, with
-`--device cuda` for anything that scores a model.
+Protocol v3 runs on the Linux GPU server only: the `petal-eval` CLI refuses to run
+elsewhere. `uv run pytest` works on any machine, with `--device cuda` for anything
+that scores a model on the server.
+
+Training stays a sequence of commands typed by hand. Once the assistant exists,
+`cloud/run.sh eval` is the optional last step: it evaluates `petal-1-150M-local`
+and the four references with `--allow-unpinned`, without committing, pulling or
+cloning anything.
 
 ## Command reference
 
@@ -33,25 +38,29 @@ Useful options for `run`:
 | ------------------ | ------------------------------------------------------------------------ |
 | `--device`         | `cuda` on the GPU server; `cpu` only for debugging (the device is recorded and the report flags mixed runs) |
 | `--limit N`        | Truncates the number of examples (smoke tests only)                      |
-| `--allow-unpinned` | Allows models without a fingerprint (test runs only)                     |
-| `--require-clean`  | Refuses to run unless the code tree is committed (`results/`/`reports/` outputs excluded) |
+| `--allow-unpinned` | Allows a checkpoint without a sha256 pin, for a local run; the report marks the numbers as provisional |
+| `--require-clean`  | Optional: refuses to run unless the tree is committed (`results/`/`reports/` excluded) |
 
 Typical sequence:
 
 ```
-uv run mini-eval list
-uv run mini-eval run smoke mini-llm-150M-base pythia-70m-step128 --device cuda
-uv run mini-eval run small_lm --all --device cuda --require-clean
-uv run mini-eval report small_lm
+cloud/run.sh eval
+uv run petal-eval list
+uv run petal-eval run smoke pythia-70m-step143000 --device cuda
+uv run petal-eval run small_lm --all --device cuda
+uv run petal-eval report small_lm
 uv run pytest
 ```
 
-Once the Petal checkpoint exists:
+To turn a local result into a published one:
 
 ```
-uv run mini-eval fingerprint petal-1-150M
-uv run mini-eval check petal-1-150M --device cuda
+uv run petal-eval fingerprint petal-1-150M
+uv run petal-eval check petal-1-150M --device cuda
 ```
+
+Copy the printed hashes into the `petal-1-150M` entry of `models.yaml`, then re-run
+`small_lm` without `--allow-unpinned` (and optionally with `--require-clean`).
 
 ## Adding a model
 
@@ -67,10 +76,10 @@ uv run mini-eval check petal-1-150M --device cuda
    base checkpoint shipped under `base/` in an existing repo (e.g.
    `GautierP/MiniLLM-150M`), without copying weights.
 2. One of **your models**: add an entry with `group: mini`. Either the same HF path
-   as above, or copy the checkpoint into the training repository's `models/` folder
-   with `kind: native`, `checkpoint: <file name>`, run `mini-eval fingerprint NAME`
-   and paste the two hashes into `models.yaml`. Only the Petal 150M is evaluated as a
-   mini model for now.
+   as above, or `kind: native` with `checkpoint: <file name>` relative to `models/`
+   (or to `PETAL_EVAL_MODELS_DIR` / `local.yaml`). Run `petal-eval fingerprint NAME`
+   and paste the two hashes into `models.yaml`. `petal-1-150M-local` is the
+   unpinned entry used for freshly trained checkpoints.
 
 ## See also
 

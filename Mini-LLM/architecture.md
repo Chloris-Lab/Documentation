@@ -35,8 +35,8 @@ A single public interface exists for both the training code and the deployed mod
 - `mini_llm.checkpoints.load_model(path, device)` returns `(model, cfg)`, and
   `load_tokenizer(path)` reads the `tok.json` next to the checkpoint.
 
-Mini-Eval builds its evaluation backend on exactly these entry points; see
-[Mini-Eval backend](../Mini-Eval/backend.md).
+The eval backend is built on exactly these entry points; see
+[eval backend](eval/backend.md).
 
 ## Trained checkpoints
 

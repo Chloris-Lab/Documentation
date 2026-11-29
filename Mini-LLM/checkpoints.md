@@ -60,5 +60,5 @@ unless the size asks for `digit32k`); `pretrain` adds the size tag.
 
 - [Training](training.md) — how these files are produced and resumed.
 - [Export to Hugging Face](export-hf.md) — `.pt` in, deployable directory out.
-- [Mini-Eval backend](../Mini-Eval/backend.md) — how a checkpoint is evaluated
+- [eval backend](eval/backend.md) — how a checkpoint is evaluated
   directly, with no export step.

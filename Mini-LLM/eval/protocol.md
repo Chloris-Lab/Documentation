@@ -1,6 +1,6 @@
 # Evaluation protocol v3
 
-These choices are fixed so that every number in this repository is comparable with the others. Anything that changes a score changes the protocol version (`PROTOCOL_VERSION` in `src/mini_eval/__init__.py`), and every model, references included, is then evaluated again.
+These choices are fixed so that every number in this repository is comparable with the others. Anything that changes a score changes the protocol version (`PROTOCOL_VERSION` in `src/mini_llm/eval/__init__.py`), and every model, references included, is then evaluated again.
 
 **What changed in v3:** the suite gains `gsm8k_cot_zeroshot` (0-shot GSM8K — `Q: …` / `A: Let's think step by step.` prompt, greedy until the next `Q:` marker, `exact_match,flexible-extract`), the Mini line-up is reduced to a single native-equivalent model (`mini-llm-150M-base`, `GautierP/MiniLLM-150M` under `base/`, pinned at `6c218a1`), the legacy native entries are removed, and the training corpus is decontaminated with an n-gram filter before any published number is produced (see [Data preparation](#data-preparation)). The report is generated in two renderings — `_private.md` (all models) and `_public.md` (references plus the Petal release) — from the same runs, both committed in the repository.
 
@@ -15,7 +15,7 @@ These choices are fixed so that every number in this repository is comparable wi
 | Decoding  | Greedy, for the few generative uses                 | Deterministic                                                                                    |
 | Device    | `cuda`, on the Linux GPU server; recorded in every run | The code refuses to run on macOS, so no local numbers can enter the results                    |
 | Context   | Model-native (up to 8192)                           | v1 capped SmolLM2-135M at 2048 because the eval machine could not fit its native 8192           |
-| Batch     | 4                                                   | Memory-safe at 8192 tokens; batch size must not change scores anyway (checked by `mini-eval check`) |
+| Batch     | 4                                                   | Memory-safe at 8192 tokens; batch size must not change scores anyway (checked by `petal-eval check`) |
 
 ## Suite `small_lm`
 
@@ -82,7 +82,7 @@ comes from the filter at ingestion, not from a post-hoc scan.
 ## Before trusting a number
 
 1. **Reproduce a published result** with the Hugging Face path (for example Pythia-70M on HellaSwag) and compare it with the values in the model card or paper. A mismatch points to a configuration error.
-2. Run `mini-eval check MODEL --device cuda` on every native model: batch size must not change scores, cuda must agree with cpu within tolerance, and an untrained model must stay near chance.
+2. Run `petal-eval check MODEL --device cuda` on every native model: batch size must not change scores, cuda must agree with cpu within tolerance, and an untrained model must stay near chance.
 3. Run reported numbers with `--require-clean`, from a committed working tree, on the server.
 
 ## Known gaps
@@ -94,5 +94,5 @@ comes from the filter at ingestion, not from a post-hoc scan.
 ## Maintaining this page
 
 The master copy of this protocol lives in the source repository
-(`Mini-Eval/Protocol.md`) so that a checkout of the evaluation repository alone is
+(`Protocol.md`) so that a checkout of Mini-LLM alone is
 self-contained. This page must be updated whenever that file changes.

@@ -13,8 +13,8 @@ Run the suites on the server before exporting, and before uploading to the Hub:
 cloud/run.sh test
 ```
 
-It runs `uv run pytest` in the training repository and, when the sibling
-`../Mini-Eval` checkout exists, its `pytest` too (Linux only). `cloud/run.sh eval`
+It runs `uv run pytest` for the whole repository, including the eval tests.
+`cloud/run.sh eval`
 then runs the protocol checks on the new checkpoint. To run the tests and export both
 the base and the assistant of the configured `SIZE` in one command:
 
@@ -90,8 +90,7 @@ Copy each model card (`hf/mini-llm-assistant-*/README.md`) into its export direc
 before uploading, so the Hub renders the details and the cross-links. The 150M/70M
 cards document the base weights in their "Base model" section; upload those cards to
 the repository root alongside the assistant files. `tests/test_hf_export.py` covers
-the native/HF parity; `cloud/run.sh test` runs the whole suite (training repository
-and sibling Mini-Eval) before export.
+the native/HF parity; `cloud/run.sh test` runs the whole suite (training and eval) before export.
 
 ## See also
 
