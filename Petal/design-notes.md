@@ -18,7 +18,7 @@ Things to keep in mind when changing the code:
   `mini-llm-*` file names are legacy: the checkpoints still load and the resolution
   falls back to them, but new runs use the Petal names.
 - The prompt format is defined once, in
-  [`prompt.py`](https://github.com/Chloris-Lab/Mini-LLM/blob/main/src/mini_llm/prompt.py),
+  [`prompt.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/prompt.py),
   and is **versioned by tokenizer lineage** (`Cfg.lineage`): legacy lineages train and
   infer with `User:/Assistant:`, the `digit32k` lineage always sends a System line. A
   checkpoint carries its own configuration, so presets can change without breaking old

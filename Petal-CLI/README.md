@@ -12,7 +12,7 @@ Source repository: [github.com/Chloris-Lab/Petal-CLI](https://github.com/Chloris
 - `petal models list | info | pull` — local registry, sha256 verification, atomic
   install.
 
-Real inference is done by `python/petal_engine.py` (PyTorch + `mini_llm`), spawned as a
+Real inference is done by `python/petal_engine.py` (PyTorch + `petal`), spawned as a
 child process over JSON lines on stdio. The Go binary never reimplements the network
 and never converts weights blindly — see [Inference](inference.md).
 
@@ -29,16 +29,16 @@ and never converts weights blindly — see [Inference](inference.md).
 Prerequisites:
 
 - Go >= 1.22 (tested with 1.27.1).
-- Python 3.11+ with the `Mini-LLM` venv for real inference:
+- Python 3.11+ with the `Petal` venv for real inference:
   ```
-  cd ../Mini-LLM
+  cd ../Petal
   uv sync
   ```
   Needs `torch`, `tokenizers`, `transformers`, `safetensors` (already in
-  `Mini-LLM/pyproject.toml`).
+  `Petal/pyproject.toml`).
 - Model files: either native `models/<dir>/` (`*.pt` + `tok.json`), or an HF export
   (`config.json` + `model.safetensors` + `tokenizer.json`) — both produced by
-  [Mini-LLM](../Mini-LLM/README.md).
+  [Petal](../Petal/README.md).
 
 ```
 cd Petal-CLI
@@ -47,13 +47,13 @@ go build -o petal ./cmd/petal
 ```
 
 Set the engine + python for real inference (auto-detected when you run from Petal-CLI
-next to Mini-LLM):
+next to Petal):
 
 ```bash
-# auto: finds ../Mini-LLM/.venv/bin/python and ../Mini-LLM/src + python/petal_engine.py
+# auto: finds ../Petal/.venv/bin/python and ../Petal/src + python/petal_engine.py
 # manual override only if auto-detect fails:
 export PETAL_ENGINE_PATH="$PWD/python/petal_engine.py"
-export PETAL_PYTHON="$PWD/../Mini-LLM/.venv/bin/python"
+export PETAL_PYTHON="$PWD/../Petal/.venv/bin/python"
 ```
 
 The previous `MINI_ENGINE_PATH` and `MINI_PYTHON` are still accepted as a fallback.
@@ -64,6 +64,6 @@ replies, dev only).
 Try Petal 1 150M (native `.pt`, no install needed):
 
 ```bash
-./petal run --model ../Mini-LLM/models/digit32k/150M "What is 2+2?" --max-tokens 32
-./petal chat --model ../Mini-LLM/models/digit32k/150M
+./petal run --model ../Petal/models/digit32k/150M "What is 2+2?" --max-tokens 32
+./petal chat --model ../Petal/models/digit32k/150M
 ```

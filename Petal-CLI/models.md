@@ -18,7 +18,7 @@ The previous `MINI_MODELS_DIR` is accepted as a fallback.
 
 `models list` shows `id, format (hf/native-pt/unknown), size, verified|reason`.
 `models info` works on an installed model id or on a path (for example
-`../Mini-LLM/exports/petal-1-150M-hf`).
+`../Petal/exports/petal-1-150M-hf`).
 
 ## `models pull`
 
@@ -31,5 +31,5 @@ bundled — `pull` errors clearly until `registry_url` is configured (see
 ## See also
 
 - [Inference](inference.md) — how these files are loaded at run time.
-- [Mini-LLM checkpoints](../Mini-LLM/checkpoints.md) — the native layout these
+- [Petal checkpoints](../Petal/checkpoints.md) — the native layout these
   directories mirror.

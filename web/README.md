@@ -12,7 +12,7 @@ single `error` SSE event (`not_configured`). See [Inference](inference.md).
 
 Source repository: [github.com/GautierPicon/web](https://github.com/GautierPicon/web).
 It is independent of the lab repositories: no editable path dependency on
-[Mini-LLM](../Mini-LLM/README.md) and no shared tooling with
+[Petal](../Petal/README.md) and no shared tooling with
 [Petal-CLI](../Petal-CLI/README.md).
 
 ## Pages

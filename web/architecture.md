@@ -73,8 +73,8 @@ and is not a public abuse protection. See [Backend](backend.md#middleware) and
 ## Relationship to the lab
 
 `web/` is a separate git repository (`GautierPicon/web`) and is not part of the
-workspace's sibling-repo path assumptions: it does not import Mini-LLM or Petal-CLI.
+workspace's sibling-repo path assumptions: it does not import Petal or Petal-CLI.
 The model it advertises (`petal-1-150m`) is the Petal 1 release trained by
-[Mini-LLM](../Mini-LLM/README.md); connecting real generation will mean adding a
+[Petal](../Petal/README.md); connecting real generation will mean adding a
 provider that reaches an inference deployment of that model. Until then the web app
 is a UI and streaming harness only.

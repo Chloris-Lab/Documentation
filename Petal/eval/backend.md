@@ -1,6 +1,6 @@
 # Native backend
 
-`src/mini_llm/eval/backend.py` implements the `lm-eval` model interface on top of
+`src/petal/eval/backend.py` implements the `lm-eval` model interface on top of
 the checkpoints in `models/`: no export and no `config.json` are needed. Context and
 continuation are encoded with the same rules as the Hugging Face backend of
 `lm-eval` (trailing spaces move to the continuation, an empty context starts with
@@ -10,13 +10,13 @@ for your models.
 
 ## What it relies on from the training code
 
-- `mini_llm.checkpoints.load_model(path, device)` returns `(model, cfg)`, and
+- `petal.checkpoints.load_model(path, device)` returns `(model, cfg)`, and
   `load_tokenizer(path)` reads the `tok.json` next to the checkpoint.
 - `model(x)` returns `(logits, loss)`, and `model.c` is the configuration with `ctx`.
 - `tok.json` defines an `<eos>` token.
 
 These entry points are also what the training code itself uses — see
-[Mini-LLM architecture](../architecture.md#sizes). If one of them changes, the
+[Petal architecture](../architecture.md#sizes). If one of them changes, the
 native backend breaks: that is the coupling to watch.
 
 `tests/eval/test_native.py` checks these assumptions against the real training package.
@@ -24,4 +24,4 @@ native backend breaks: that is the coupling to watch.
 ## See also
 
 - [Workflow](workflow.md) — which command uses this backend and when.
-- [Mini-LLM checkpoints](../checkpoints.md) — the files being loaded.
+- [Petal checkpoints](../checkpoints.md) — the files being loaded.

@@ -89,10 +89,10 @@ Sources (all English):
 - [gsm8k](https://huggingface.co/datasets/openai/gsm8k) (Petal 1 only): grade-school word
   problems, filtered to at most 2 reasoning steps and 80 words, ~4k examples. The
   real-language bridge between the synthetic arithmetic and ordinary chat.
-- [`identity.py`](https://github.com/Chloris-Lab/Mini-LLM/blob/main/src/mini_llm/identity.py):
+- [`identity.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/identity.py):
   identity, small-talk, limits, written for this project, repeated fifteen times
   (`IDENTITY_REPEAT` in `sft.py`).
-- [`system_prompts.py`](https://github.com/Chloris-Lab/Mini-LLM/blob/src/mini_llm/system_prompts.py)
+- [`system_prompts.py`](https://github.com/Chloris-Lab/Petal/blob/src/petal/system_prompts.py)
   (Petal 1 only): the default system prompt plus hand-written variations
   ("Answer in one sentence.", "Answer with a numbered list.",
   "Answer with a markdown list of four items.", ...) whose answers match
@@ -104,7 +104,7 @@ Sources (all English):
   system line *does* instead of memorising one exact string. The canonical wording
   still dominates, because it is the one `chat`, the export template and Petal-CLI send
   at inference.
-- [`math_data.py`](https://github.com/Chloris-Lab/Mini-LLM/blob/main/src/mini_llm/math_data.py)
+- [`math_data.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/math_data.py)
   (Petal 1 only): synthetic arithmetic and token-level skills, deterministic by seed:
   - multiplication tables 1–12 and their inverse divisions, covered exhaustively but
     held to ~10 % of the math mix (`table_share`), so they stay a base and not a crutch;
@@ -149,7 +149,7 @@ forgetting how to write English. See [Training](training.md#format-stage).
 
 ## Conversation format
 
-Defined in [`prompt.py`](https://github.com/Chloris-Lab/Mini-LLM/blob/main/src/mini_llm/prompt.py),
+Defined in [`prompt.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/prompt.py),
 versioned per tokenizer lineage (see
 [Architecture](architecture.md#conversation-format)):
 

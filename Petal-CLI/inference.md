@@ -6,7 +6,7 @@
 petal (Go: Cobra + Bubble Tea)
   └─ LocalGenerator (internal/inference/local.go)
        └─ python3 python/petal_engine.py  (JSONL stdin/stdout, logs on stderr)
-            ├─ native .pt via mini_llm.checkpoints.load_model
+            ├─ native .pt via petal.checkpoints.load_model
             └─ HF dir via transformers AutoModelForCausalLM
 ```
 
@@ -14,16 +14,16 @@ petal (Go: Cobra + Bubble Tea)
 - Ready for streaming later: the protocol can add `{"token": ...}` messages.
 
 The engine reuses the training code directly: native checkpoints load through
-`mini_llm.checkpoints`, so the CLI never reimplements the network and never converts
+`petal.checkpoints`, so the CLI never reimplements the network and never converts
 weights blindly. The interface it relies on is the one described in
-[Mini-LLM architecture](../Mini-LLM/architecture.md#sizes). HF directories are the
-ones produced by [Mini-LLM export](../Mini-LLM/export-hf.md).
+[Petal architecture](../Petal/architecture.md#sizes). HF directories are the
+ones produced by [Petal export](../Petal/export-hf.md).
 
 The conversation format is the training format, handled on the Python side; what is
 sent follows the lineage: 1.0 lineages are single-turn (current question only), Petal 1
 (`digit32k`) gets the system line plus the last four answered exchanges. Long turns
 are truncated to fit the context window. See
-[Mini-LLM architecture](../Mini-LLM/architecture.md#conversation-format).
+[Petal architecture](../Petal/architecture.md#conversation-format).
 
 ## Offline
 
@@ -53,7 +53,7 @@ go build -o petal ./cmd/petal
 Python side:
 
 ```bash
-cd ../Mini-LLM
+cd ../Petal
 uv run pytest -q
 echo '{"cmd":"load","model_dir":"models/digit32k/150M"}...' | uv run python ../Petal-CLI/python/petal_engine.py
 ```

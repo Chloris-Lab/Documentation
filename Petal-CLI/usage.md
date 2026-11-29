@@ -6,14 +6,14 @@
 ./petal chat --mock
 
 # real local model (needs PETAL_PYTHON + PETAL_ENGINE_PATH)
-./petal run --model ../Mini-LLM/models/digit32k/150M "Hello" --max-tokens 64
-./petal run --model ../Mini-LLM/exports/petal-1-150M-hf "Hello" --max-tokens 64 --temperature 0.5
-./petal run --model ../Mini-LLM/models/16k "Hello" --max-tokens 64   # legacy 1.0 assistant
+./petal run --model ../Petal/models/digit32k/150M "Hello" --max-tokens 64
+./petal run --model ../Petal/exports/petal-1-150M-hf "Hello" --max-tokens 64 --temperature 0.5
+./petal run --model ../Petal/models/16k "Hello" --max-tokens 64   # legacy 1.0 assistant
 
 # models
 ./petal models list
-./petal models info ../Mini-LLM/models/digit32k/150M
-./petal models info ../Mini-LLM/exports/petal-1-150M-hf
+./petal models info ../Petal/models/digit32k/150M
+./petal models info ../Petal/exports/petal-1-150M-hf
 ./petal models pull mini-llm-70m --registry https://example.com/models
 ```
 
@@ -22,8 +22,8 @@ transcript is in-memory only, never written to disk. What reaches the model is
 decided by the engine from the model's lineage (single-turn for 1.0, four answered
 exchanges for Petal 1) — see below; the CLI itself always sends the transcript.
 
-The format is exactly the training format (see `../Mini-LLM/src/mini_llm/prompt.py` and
-[Mini-LLM architecture](../Mini-LLM/architecture.md#conversation-format)):
+The format is exactly the training format (see `../Petal/src/petal/prompt.py` and
+[Petal architecture](../Petal/architecture.md#conversation-format)):
 
 - **1.0 lineages** (`16k`, legacy `32k`, no system prompt): trained single-turn — only
   the current question is sent. History is kept for display and `/reset` clears it,

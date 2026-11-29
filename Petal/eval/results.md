@@ -25,4 +25,4 @@ score and the run date) live in `reports/<suite>_private.html` and
 `uv run pytest` runs the adapter against hand computations, inside the real `lm-eval`
 harness on a tiny local task, and the registry, runner and report logic. These tests
 use fake models and need no network, and they run on any machine.
-`tests/eval/test_native.py` is skipped unless PyTorch and `mini_llm` are available.
+`tests/eval/test_native.py` is skipped unless PyTorch and `petal` are available.

@@ -1,9 +1,9 @@
 # Evaluation
 
-Evaluation of the models trained in [Mini-LLM](../README.md) against reference
+Evaluation of the models trained in [Petal](../README.md) against reference
 models (Pythia, SmolLM2, Gemma 3) with
 [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness). It is
-part of Mini-LLM, not a separate checkout: the code is `src/mini_llm/eval/`, the
+part of Petal, not a separate checkout: the code is `src/petal/eval/`, the
 config is `models.yaml` and `suites/`, and the outputs are `results/` and `reports/`.
 One `uv sync`, one environment, one CLI: `petal-eval`.
 
@@ -21,7 +21,7 @@ The `petal-eval` CLI refuses to run elsewhere; the tests run anywhere.
 
 ## Setup
 
-On the server, clone Mini-LLM once and run `uv sync`. The native checkpoints are
+On the server, clone Petal once and run `uv sync`. The native checkpoints are
 read from `models/` by default. To point elsewhere, set `PETAL_EVAL_MODELS_DIR`
 (legacy `MINI_EVAL_MODELS_DIR` still works) or create a gitignored `local.yaml`
 from `local.example.yaml`.

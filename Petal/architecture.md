@@ -3,7 +3,7 @@
 A decoder-only transformer: RMSNorm, RoPE (rotary position embeddings), causal attention,
 SwiGLU feed-forward, and an embedding matrix shared with the output head. Everything
 lives in `Cfg` (`PRESETS` in
-[`config.py`](https://github.com/Chloris-Lab/Mini-LLM/blob/main/src/mini_llm/config.py)).
+[`config.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/config.py)).
 
 ## Sizes
 
@@ -32,7 +32,7 @@ A single public interface exists for both the training code and the deployed mod
 
 - `model(x)` returns `(logits, loss)`.
 - `model.c` is the configuration (`model.c.ctx` is the context length).
-- `mini_llm.checkpoints.load_model(path, device)` returns `(model, cfg)`, and
+- `petal.checkpoints.load_model(path, device)` returns `(model, cfg)`, and
   `load_tokenizer(path)` reads the `tok.json` next to the checkpoint.
 
 The eval backend is built on exactly these entry points; see
@@ -65,7 +65,7 @@ either — compare lineages with bits per byte (see
 ## Conversation format
 
 The prompt format is defined once, in
-[`prompt.py`](https://github.com/Chloris-Lab/Mini-LLM/blob/main/src/mini_llm/prompt.py),
+[`prompt.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/prompt.py),
 and shared by `sft` and `chat`. The format is **versioned per tokenizer lineage**:
 
 | Lineage     | Format                                                       |
