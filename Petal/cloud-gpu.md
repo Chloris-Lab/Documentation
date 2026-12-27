@@ -20,8 +20,8 @@ cloud/run.sh teacher # download + convert the legacy 150M base teacher (legacy r
 cloud/run.sh smoke   # 100-step check, note the tok/s
 cloud/run.sh train   # 53,375 steps, background, adds --resume automatically
 cloud/run.sh midtrain # 600-step format stage on that base, background
-cloud/run.sh sft     # 1 epoch, 15% replay, on the format-stage base when it exists
-cloud/run.sh eval    # protocol v3 suite, on the pod GPU
+cloud/run.sh sft     # 1 epoch, 15% replay, AI math caps, on the format-stage base when it exists
+cloud/run.sh eval    # protocol v3 small_lm suite, on the pod GPU
 cloud/run.sh test    # pytest, training + eval
 cloud/run.sh export-hf # tests, then export base + assistant
 cloud/run.sh status
@@ -36,8 +36,10 @@ environment and the vocab and data guards are in place before `prep` is started.
 
 - `SIZE`, `STEPS` and `PREP_MILLIONS` are read from the environment; each `SIZE` has a
   built-in recipe (steps + token budget) used when you do not override them. The release
-  version is `PETAL_VERSION` (default `1`), e.g. `PETAL_VERSION=2 cloud/run.sh train`
-  produces `petal-2-*` files. Switch a
+  version is `PETAL_VERSION` (default `1`), e.g. `PETAL_VERSION=1.1 cloud/run.sh train`
+  produces `petal-1.1-*` files and identity pairs naming that version. `PETAL_SEED`
+  (default `1234`) is passed to `smoke`, `train`, `midtrain` and `sft` (`--seed`), saved
+  in checkpoints/state and checked on resume. Switch a
   run without editing the script:
 
   | `SIZE`  | Default `STEPS` | Default `PREP_MILLIONS` | Lineage    |
@@ -55,18 +57,22 @@ environment and the vocab and data guards are in place before `prep` is started.
   defaults (micro-batches stay ≤ 65,536 tokens: 32×2×2048 = 131,072 tokens/step).
 - `midtrain` runs the format stage between `train` and `sft`: `MID_STEPS` (600),
   `MID_REPLAY` (0.3, share of raw-text batches from `data/train.bin`), `MID_LR_MAX`
-  (1e-4), `MID_LR_MIN` (1e-5) and `MID_WARMUP` (50). It writes
+  (1e-4), `MID_LR_MIN` (1e-5), `MID_WARMUP` (50), `MID_AI_SHARE` (0.15 cap on AI-written
+  alpaca as a share of supervised tokens) and `PETAL_SEED`; it prints the realized mix
+  token shares and the actual replay count. It writes
   `models/<lineage>/<size>/petal-<version>-<size>-base-<steps+MID_STEPS>steps.pt` (legacy runs write
   `mini-llm-base-<size>-<steps+MID_STEPS>steps.pt`); `sft` uses
   that file when it exists, and the pretrained checkpoint when it does not.
 - The learning-rate schedule is passed explicitly in the command, not hidden in the
   code: `train`/`smoke` run `pretrain` with `--lr --lr-cont --lr-min --warmup`,
   `midtrain` with `--lr-max --lr-min --warmup`, and
-  `sft` with `--lr-max --lr-min --warmup --replay`. Defaults per `SIZE` (40M/150M:
-  5e-4 / 3e-4 / 5e-5 / 1000; 70M: 6e-4 / 3e-4 / 6e-5 / 500; SFT: 1e-4 / 1e-5 / 100 /
-  0.15 replay) can be overridden from the environment with `LR_MAX`, `LR_CONT`,
-  `LR_MIN`, `LR_WARMUP`, `SFT_LR_MAX`, `SFT_LR_MIN`, `SFT_LR_WARMUP`, `SFT_REPLAY`
-  (and `SFT_EPOCHS` for the epoch count). `pretrain` prints the full schedule
+  `sft` with `--lr-max --lr-min --warmup --replay --ai-share --math-share --seed`.
+  Defaults per `SIZE` (40M/150M: 5e-4 / 3e-4 / 5e-5 / 1000; 70M: 6e-4 / 3e-4 / 6e-5 /
+  500; SFT: 1e-4 / 1e-5 / 100 / 0.15 replay, 0.15 AI share, 0.3 math share; seed 1234)
+  can be overridden from the environment with `LR_MAX`, `LR_CONT`, `LR_MIN`, `LR_WARMUP`,
+  `SFT_LR_MAX`, `SFT_LR_MIN`, `SFT_LR_WARMUP`, `SFT_REPLAY`, `SFT_AI_SHARE`,
+  `SFT_MATH_SHARE`, `MID_AI_SHARE`, `PETAL_SEED` (and `SFT_EPOCHS` for the epoch count).
+  `pretrain`/`midtrain`/`sft` print the full schedule, seed and realized mix shares
   before starting.
 - The architecture is passed explicitly too: `train`/`smoke` also carry
   `--dim --layers --heads --ffn --vocab --ctx` (40M: 512 / 8 / 8 / 1408 / 32768 / 1024;
@@ -125,8 +131,11 @@ environment and the vocab and data guards are in place before `prep` is started.
   report; see [Evaluation](eval/README.md) to publish a pinned number. It never runs
   automatically. `petal-eval check` only applies to native models, so it runs only
   when `EVAL_CHECK` is set. Models can be overridden with `EVAL_MODELS`
-  (e.g. `EVAL_MODELS="petal-1-150M-local pythia-70m-step143000"`). The CLI refuses to
-  run anywhere but Linux.
+  (e.g. `EVAL_MODELS="petal-1-150M-local pythia-70m-step143000"`). The frozen `chat`
+  suite is evaluated separately with
+  `uv run petal-eval run chat --all --device cuda --allow-unpinned` (it is not part of
+  `cloud/run.sh eval`'s `small_lm` invocation). The CLI refuses to run anywhere but
+  Linux.
 - `test` runs `uv run pytest` for the whole repository, including the eval tests.
   `export-hf` runs it first, then exports
   the base and assistant of the configured `SIZE`; `export` also checks native/HF

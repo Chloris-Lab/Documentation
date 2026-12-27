@@ -9,8 +9,9 @@ Things to keep in mind when changing the code:
   `models/32k/tok.json` is left untouched so the 40M keeps working). See
   [Data](data.md#tokenized-files).
 - Naming: releases use `petal-<version>-<size>`, e.g. `petal-1-150M` — the
-  version is a separate constant (`MODEL_VERSION = "1"` in `config.py`, overridable at
-  run time with `PETAL_VERSION`, e.g. `PETAL_VERSION=2 cloud/run.sh train`). Files:
+  version is a separate constant (`MODEL_VERSION = os.environ.get("PETAL_VERSION", "1")`
+  in `config.py`, e.g. `PETAL_VERSION=1.1 cloud/run.sh train`). SFT identity pairs use
+  that same configured version, so a release trains its own name. Files:
   `petal-1-150M-base-53375steps.pt` (base), `petal-1-150M-base-53975steps.pt`
   (after the format stage), `petal-1-150M.pt` (final assistant). Dotted versions like
   `petal-1.1-150M.pt` are accepted by the checkpoint resolver too. The `digit32k` and
@@ -43,14 +44,21 @@ Things to keep in mind when changing the code:
   pretrained file stays on disk. Folding the markup into pretraining would make the base
   checkpoint chat-shaped and unrecoverable; leaving it to SFT spends supervised budget on
   `System:`/`User:`/`Assistant:` instead of on answers.
-- SFT mix limits are shares of **supervised tokens**, not example counts: `AI_MAX_SHARE`
-  (0.15) caps alpaca, `MATH_MAX_SHARE` (0.3) caps synthetic maths and word problems on
-  top of the chat data. `cap_share` shuffles with a fixed seed before trimming, so the
-  same sources always produce the same mix. See [Data](data.md#sft). `sft` also draws
-  `SFT_REPLAY` (0.15) of its microbatches as raw windows from `data/train.bin` with a
-  separate RNG stream, mirroring the format stage — this is what keeps the base
-  distribution (and wikitext/lambada) from collapsing during SFT. Identity-leaky
-  assistant turns are dropped everywhere, including inside multi-turn conversations.
+- SFT mix limits are shares of **supervised tokens**, not example counts:
+  `--ai-share` (default `AI_MAX_SHARE` 0.15) caps alpaca, `--math-share` (default
+  `MATH_MAX_SHARE` 0.3) caps synthetic maths and word problems on top of the chat
+  data; both must be in `[0, 1)`. `cap_share_tagged` shuffles with a fixed seed before
+  trimming, so the same sources always produce the same mix. Every run prints the
+  realized token shares by source instead of only the requested caps. See
+  [Data](data.md#sft). `sft` also draws `SFT_REPLAY` (0.15, `--replay`) of its
+  microbatches as raw windows from `data/train.bin` with a separate seed-derived RNG
+  stream, mirroring the format stage — this is what keeps the base distribution (and
+  wikitext/lambada) from collapsing during SFT. Validation loss is weighted by
+  supervised tokens, AdamW applies weight decay only to matrices (`ndim >= 2`), and
+  both `pretrain`/`midtrain`/`sft` seed Python/NumPy/torch/CUDA with `seed_all`
+  (default 1234, `--seed` / `PETAL_SEED`), saved in checkpoints and checked on
+  `--resume`. Identity-leaky assistant turns are dropped everywhere, including inside
+  multi-turn conversations.
 - SFT masks everything that is not an answer (system header, questions) with labels
   `-100` and pads with the `<eos>` id, because the tokenizer only defines `<eos>` as a
   special token. Multi-turn conversations supervise every assistant turn and close
@@ -59,9 +67,13 @@ Things to keep in mind when changing the code:
   the lineage `tok.json` files (`models/16k/tok.json`, `models/32k/tok.json`,
   `models/digit32k/tok.json`) are tracked. Do not `git add -f` model files.
 - `model.py` (training) and `modeling_petal_llm.py` (HF deploy) implement the same
-  math; `tests/test_hf_export.py` checks logit parity. Change both together. The
-  native RoPE buffers are non-persistent, the HF ones persistent (transformers'
-  loader needs them in `model.safetensors`). See [Export](export-hf.md).
+  math; `tests/test_hf_export.py` checks logit parity, attention masks, KV cache and
+  shifted labels. Change both together. Both native and HF RoPE `cos`/`sin` buffers
+  are non-persistent: the HF class recomputes them in `_init_weights` (including on
+  `from_pretrained`), they are absent from `model.safetensors`, and tied weights are
+  saved once (`emb.weight`, with `_tied_weights_keys = {"head.weight": "emb.weight"}`).
+  The exported template must render the exact `prompt.format_history` header and
+  generation defaults must match `chat.py`. See [Export](export-hf.md).
 
 ## See also
 

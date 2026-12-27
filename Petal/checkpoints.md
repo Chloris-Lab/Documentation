@@ -2,7 +2,11 @@
 
 Every checkpoint stores its weights, its configuration and metadata (`step`,
 `total_steps`, `val_loss`, plus `bits_per_byte` when the run had a `data/meta.json` to
-convert the loss). Files in `models/`:
+convert the loss). Runs also save their seed (`--seed`, default `1234`); SFT saves its
+`mix` (`ai_share`, `math_share`, `replay`) and per-epoch state, and `midtrain` records
+its `midtrain` settings (base checkpoint, steps, replay, AI share) in the output
+checkpoint. `--resume` checks the seed (and SFT the mix/replay) against the saved state.
+Files in `models/`:
 
 | File                                             | Content                                                                                       |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
@@ -55,6 +59,9 @@ unless the size asks for `digit32k`); `pretrain` adds the size tag.
 - Checkpoints are loaded with `weights_only=True`. Only legacy checkpoints that
   pickled the `Cfg` object itself fall back to unrestricted loading. Never load a
   `.pt` file from an untrusted source.
+- New metadata fields (such as `seed`, `mix` and `midtrain`) are additive; older
+  checkpoints without them remain loadable. The SFT and pretrain resume checkpoints
+  still carry the optimizer state and are never selected automatically.
 
 ## See also
 

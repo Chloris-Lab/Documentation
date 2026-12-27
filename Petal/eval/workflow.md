@@ -6,7 +6,7 @@ that scores a model on the server.
 
 Training stays a sequence of commands typed by hand. Once the assistant exists,
 `cloud/run.sh eval` is the optional last step: it evaluates `petal-1-150M-local`
-and the five references with `--allow-unpinned`, without committing, pulling or
+and the four references with `--allow-unpinned`, without committing, pulling or
 cloning anything.
 
 ## Command reference
@@ -15,7 +15,7 @@ cloning anything.
 | ------------------------------ | -------------------------------------------------------------- |
 | `list`                         | Shows the registered models and suites                         |
 | `fingerprint MODEL`            | Prints the SHA-256 values to copy into `models.yaml`           |
-| `check MODEL [--device cuda]`  | Batch invariance, device agreement with cpu, untrained control |
+| `check MODEL [--device cuda]`  | Likelihood batch invariance, generation cache/batch invariance, device agreement, untrained control |
 | `run SUITE MODEL... [--all]`   | Evaluates models, saves each run in `results/`, rebuilds reports |
 | `report SUITE`                 | Rebuilds four report variants (`private`/`public` × `with_base`/`without_base`, + plots) from existing results |
 
@@ -28,8 +28,7 @@ benchmark never ends without images:
   plus the models flagged `public: true` in the registry (the Petal release);
   mini-llm, its internal alpha, stays private.
 
-Each rebuild overwrites the four markdown files and their eight plots. The `with_base` variants note that the assistant is evaluated in base format, not as a verdict of chat quality.
-Use `--no-report` to skip it, and `report` alone to rebuild from existing results.
+Each rebuild overwrites the four markdown files and their eight plots. The `with_base` variants note that the assistant is evaluated in base format (for `small_lm`), or that every checkpoint answers the same frozen chat prompts with greedy decoding (for `chat`). Entries flagged `base: true` in the registry mark the baseline; `without_base` removes them and `with_base` uses them for paired differences. Use `--no-report` to skip it, and `report` alone to rebuild from existing results.
 
 Useful options for `run`:
 
@@ -39,15 +38,19 @@ Useful options for `run`:
 | `--limit N`        | Truncates the number of examples (smoke tests only)                      |
 | `--allow-unpinned` | Allows a checkpoint without a sha256 pin, for a local run; also includes `petal-1-150M-local` in `--all`. The report marks those numbers as provisional |
 | `--require-clean`  | Optional: refuses to run unless the tree is committed (`results/`/`reports/` excluded) |
+| `--no-report`      | Skips rebuilding the markdown reports and plots after the run            |
 
 Typical sequence:
 
 ```
 cloud/run.sh eval
 uv run petal-eval list
+uv run petal-eval check petal-1-150M --device cuda
 uv run petal-eval run smoke pythia-70m-step143000 --device cuda
 uv run petal-eval run small_lm --all --device cuda
+uv run petal-eval run chat --all --device cuda --allow-unpinned
 uv run petal-eval report small_lm
+uv run petal-eval report chat
 uv run pytest
 ```
 
@@ -60,6 +63,14 @@ uv run petal-eval check petal-1-150M --device cuda
 
 Copy the printed hashes into the `petal-1-150M` entry of `models.yaml`, then re-run
 `small_lm` without `--allow-unpinned` (and optionally with `--require-clean`).
+A run is provisional based on whether the evaluated checkpoint lacks a pin (or was
+an injected local model), not on whether `--allow-unpinned` was passed; reports
+prefer the latest pinned run over a provisional one for the same model and suite.
+
+`chat` uses the frozen prompts in `suites/chat/*.jsonl`; modifying them changes
+the suite's `data_sha256` and old runs stop matching the current suite signature.
+`run chat` on `--all` excludes unpinned models unless `--allow-unpinned` is given,
+like `small_lm`.
 
 ## Adding a model
 
@@ -67,18 +78,18 @@ Copy the printed hashes into the `petal-1-150M` entry of `models.yaml`, then re-
    plus the export selectors (`max_length`, `subfolder`, `trust_remote_code`), `group: references`,
    plus its parameter counts and the tokens it saw. Models run at their native
    context; a `max_length: N` cap is still supported (it is passed to lm-eval and
-   recorded in the run metadata) and is only used to keep a model whose native context
-   is wider than 8192, the ceiling the suite batch size of 4 is memory-safe at, inside
-   that envelope. A gated repository
-   (`google/gemma-3-270m`, for example) also needs its license accepted by the account
-   that runs the eval. `subfolder: base` + `trust_remote_code: true` evaluates a
-   base checkpoint shipped under `base/` in an existing repo (e.g.
-   `GautierP/MiniLLM-150M`), without copying weights.
+   recorded in the run metadata) and is used for a model whose native context is
+   wider than 8192, the ceiling the suite batch is memory-safe at. A gated
+   repository also needs its license accepted by the account that runs the eval.
+   `subfolder: base` + `trust_remote_code: true` evaluates a base checkpoint shipped
+   under `base/` in an existing repo (e.g. `GautierP/MiniLLM-150M`), without
+   copying weights.
 2. One of **your models**: add an entry with `group: mini`. Either the same HF path
    as above, or `kind: native` with `checkpoint: <file name>` relative to `models/`
    (or to `PETAL_EVAL_MODELS_DIR` / `local.yaml`). Run `petal-eval fingerprint NAME`
    and paste the two hashes into `models.yaml`. `petal-1-150M-local` is the
-   unpinned entry used for freshly trained checkpoints.
+   unpinned entry used for freshly trained checkpoints. Set `base: true` on the
+   baseline entry if it should be the reference for paired differences.
 
 ## See also
 

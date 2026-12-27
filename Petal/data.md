@@ -37,6 +37,10 @@ before any document is written:
 - The filter runs on tokenizer training data as well (`train_tokenizer`), and on the SFT
   mix via `prep`/`sft`; `--no-decontam` disables it explicitly and is not acceptable for
   reported runs. `data/meta.json` records `skipped_contaminated_docs`.
+- The frozen `chat` evaluation suite (`suites/chat/*.jsonl`) is held out by construction:
+  its prompts are disjoint from the identity, format, arithmetic, word-problem, date and
+  uncertainty training generators, and the test suite verifies that disjointness. The
+  13-gram filter above applies to the `small_lm` benchmark sets.
 - `prep` writes `skipped_contaminated_docs` into `data/meta.json` only since the filter
   exists, so its absence is a reliable signature of a pre-decontamination prep. When
   `prep` is asked to reuse a tokenizer that already exists, it warns — and refuses to
@@ -84,14 +88,17 @@ Sources (all English):
   whole threads (up to four turns: question → top answer → follow-up → top answer).
 - [alpaca-cleaned](https://huggingface.co/datasets/yahma/alpaca-cleaned): **AI-written**
   (generated with an OpenAI model). It adds short, simple answers, but it is capped so
-  that it never exceeds 15% of the mix (`AI_MAX_SHARE` in `sft.py`); human data always
-  dominates.
+  that it never exceeds 15% of the **supervised tokens** of the chat mix
+  (`AI_MAX_SHARE` in `sft.py`, `--ai-share`; `SFT_AI_SHARE` / `MID_AI_SHARE` in
+  `cloud/run.sh`); human data always dominates. The cap shuffles candidates with a
+  fixed seed before keeping a prefix, so the same sources always give the same mix.
 - [gsm8k](https://huggingface.co/datasets/openai/gsm8k) (Petal 1 only): grade-school word
   problems, filtered to at most 2 reasoning steps and 80 words, ~4k examples. The
   real-language bridge between the synthetic arithmetic and ordinary chat.
 - [`identity.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/identity.py):
   identity, small-talk, limits, written for this project, repeated fifteen times
-  (`IDENTITY_REPEAT` in `sft.py`).
+  (`IDENTITY_REPEAT` in `sft.py`). The release in "I'm Petal {version} {params}M."
+  follows `PETAL_VERSION` (`identity_pairs(..., version=...)` overrides it explicitly).
 - [`system_prompts.py`](https://github.com/Chloris-Lab/Petal/blob/src/petal/system_prompts.py)
   (Petal 1 only): the default system prompt plus hand-written variations
   ("Answer in one sentence.", "Answer with a numbered list.",
@@ -121,9 +128,11 @@ Sources (all English):
     that skill;
   - answers are plain text, never LaTeX — one notation to learn, not two;
   - mini-skills: word counting, sorting small lists, reversing words/digit strings.
-  The synthetic maths is capped at `MATH_MAX_SHARE` (30 %) of the supervised SFT tokens,
-  next to the ~45k human source pairs. Arithmetic saturates well before the cap; the
-  tokens it frees up go to chat.
+  The synthetic maths is capped at `MATH_MAX_SHARE` (30 %) of the supervised SFT tokens
+  (`--math-share`, `SFT_MATH_SHARE`), next to the ~45k human source pairs. Like the AI
+  cap it is a token share, deterministic via a fixed shuffle, and the run prints the
+  realized token share by source. Arithmetic saturates well before the cap; the tokens
+  it frees up go to chat.
 - Date examples (Petal 1 only): ~400 `What is today's date?` pairs whose answer is copied
   from the `Today is YYYY-MM-DD.` line of the system prompt, with dates spread over
   2024–2027, and ~90 % of the other system prompts carry such a line (`DATE_SHARE` in
@@ -138,14 +147,21 @@ share of microbatches (15 % by default, `SFT_REPLAY` in `sft.py`, `--replay` on 
 are raw windows from `data/train.bin` as plain next-token batches — the same replay the
 format stage uses — so the base distribution does not decay during SFT. Identity-leaky
 assistant turns ("I'm OpenAssistant", …) are dropped in single pairs and in multi-turn
-conversations alike.
+conversations alike. Each epoch shuffles the training examples with `seed + epoch` and
+draws replay with its own deterministic RNG; validation loss is averaged per supervised
+token rather than per example, so answer length and batch size do not skew it. SFT
+checkpoints and resume state record `seed` and `mix` (`ai_share`, `math_share`,
+`replay`) and `--resume` refuses a changed setting. The printed `SFT train mix` and
+per-epoch `replay` lines report the actual token shares and microbatch counts.
 
 The format stage (`midtrain`, before SFT) uses a chat-only slice of the same recipe:
-dolly, No Robots, oasst2, alpaca (same 15 % cap), identity and small-talk, arithmetic,
-system-prompt variations and dates — no gsm8k, no `math_data` synthetic arithmetic, no
-word problems. It is not a second SFT: 600 steps where the prompt tokens are masked and
-30 % of the batches replay raw text from `data/train.bin`, so the markup lands without
-forgetting how to write English. See [Training](training.md#format-stage).
+dolly, No Robots, oasst2, alpaca (same 15 % cap via `--ai-share`), identity and
+small-talk, arithmetic, system-prompt variations and dates — no gsm8k, no `math_data`
+synthetic arithmetic, no word problems. It is not a second SFT: 600 steps where the
+prompt tokens are masked and 30 % of the batches replay raw text from `data/train.bin`,
+so the markup lands without forgetting how to write English. `--seed` drives sampling
+and replay; `midtrain` prints the realized format mix token shares and replay count.
+See [Training](training.md#format-stage).
 
 ## Conversation format
 

@@ -37,16 +37,21 @@ is read correctly.
 Every training detail is given on the command line, never hidden in the code:
 
 - `pretrain` takes the architecture (`--dim`, `--layers`, `--heads`, `--ffn`,
-  `--vocab`, `--ctx` — the `--size` preset is only the fallback) and the schedule
-  (`--lr`, `--lr-cont` (peak lr of a continued run), `--lr-min`, `--warmup`); it
-  prints the full schedule (`lr: peak x | cont y | min z | warmup n`) before starting.
+  `--vocab`, `--ctx` — the `--size` preset is only the fallback), the schedule
+  (`--lr`, `--lr-cont` (peak lr of a continued run), `--lr-min`, `--warmup`) and
+  `--seed` (default 1234, `DATA_SEED`); it prints the full schedule
+  (`lr: peak x | cont y | min z | warmup n`) and the seed before starting.
 - Before the first step, `pretrain` prints the data accounting recorded by `prep`:
   `bytes/token`, and for each source its share of the training tokens and the number of
   passes the run makes over it. It also reports `bits/byte` next to every validation
   loss (loss is in nats/token, so it cannot be compared across tokenizers).
-- `sft` takes `--lr-max`, `--lr-min`, `--warmup` and `--replay` (defaults: 1e-4 / 1e-5 /
-  100 / 0.15, all overridable; `cloud/run.sh` spells the same values out via
-  `SFT_LR_MAX`, `SFT_LR_MIN`, `SFT_LR_WARMUP`, `SFT_REPLAY`).
+- `sft` takes `--lr-max`, `--lr-min`, `--warmup`, `--replay`, `--ai-share`,
+  `--math-share` and `--seed` (defaults: 1e-4 / 1e-5 / 100 / 0.15 / 0.15 / 0.3 / 1234;
+  `cloud/run.sh` spells the same values out via `SFT_LR_MAX`, `SFT_LR_MIN`,
+  `SFT_LR_WARMUP`, `SFT_REPLAY`, `SFT_AI_SHARE`, `SFT_MATH_SHARE`, `PETAL_SEED`).
+  Shares are fractions of supervised tokens, must lie in `[0, 1)`, and define the
+  caps on AI-written alpaca and synthetic maths; each run prints the realized
+  token shares and replay counts, not just the requested fractions.
 - The per-size values in `pretrain.py` (`HPARAMS` and the `PRESETS`) are only
   fallbacks; `cloud/run.sh` spells every value out explicitly in the commands it
   launches.
@@ -57,6 +62,13 @@ that trains the digit-split tokenizer into `models/digit32k/tok.json` and marks
 
 To check that everything works before a long run: `uv run pretrain 300`, then
 `uv run sft 1`.
+
+Determinism: `pretrain`, `midtrain` and `sft` call `seed_all(seed)` (Python,
+NumPy, torch and CUDA) and use the seed for data permutations and replay streams.
+The seed is stored in checkpoints and resume state; `--resume` refuses a different
+seed (and SFT also refuses a different mix/replay setting). The identity pairs use
+the configured release version (`PETAL_VERSION`, default `1`), so a run produced
+with `PETAL_VERSION=1.1` teaches "Petal 1.1" answers rather than a hardcoded name.
 
 `prep` reuses an existing lineage tokenizer instead of retraining it (it is only trained
 when missing). Because a tokenizer from before the decontamination filter cannot be told
@@ -155,7 +167,10 @@ The 1.0 presets (`34M`, `70M`) are unchanged and their checkpoints still load wi
   After `train`, `cloud/run.sh midtrain` runs the format stage (see below) and `sft`
   picks its output automatically; `sft` does 1 epoch at lr 1e-4 -> 1e-5 with warmup 100
   and 15 % raw-text replay from `data/train.bin` (the 150M run overfit at 2 epochs and
-  lost 15-25 points on lambada/sciq/piqa without replay).
+  lost 15-25 points on lambada/sciq/piqa without replay). Its AdamW applies weight
+  decay only to matrices (`ndim >= 2`, embeddings included); 1-D biases and norms are
+  excluded, matching `pretrain`/`midtrain`. Validation loss is weighted by supervised tokens, so `--bs`/`--accum`
+  and variable answer lengths do not change the reported epoch loss.
   `pack` archives
   `models/32k/tok.json`, every base checkpoint of that size (pretrained and format
   stage), the assistant and `data/meta.json` (milestones excluded, `.state.pt`
@@ -180,7 +195,10 @@ uv run midtrain 600 --init models/digit32k/150M/petal-1-150M-base-53375steps.pt 
 
 - 600 steps (`MID_STEPS`), lr 1e-4 → 1e-5 cosine (`MID_LR_MAX`/`MID_LR_MIN`), `--warmup`
   50 (capped at a twentieth of the run, so 30 here — the same rule as `pretrain`), the
-  same 131,072 tokens/step as pretraining.
+  same 131,072 tokens/step as pretraining. `--seed` (default 1234) drives the format
+  sampling and replay order; `--ai-share` (default 0.15, `MID_AI_SHARE`) caps the
+  AI-written alpaca share of the format mix's supervised tokens. The stage prints the
+  realized format token shares by source and the actual replay count.
 - Every step draws 70 % format batches, 30 % replay (`--replay`, `MID_REPLAY`). Format
   batches use the SFT supervised shape (`sft.format_examples`, prompt tokens masked
   with `-100`, only the answer is scored); replay batches are plain next-token windows
