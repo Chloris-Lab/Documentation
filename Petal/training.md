@@ -81,7 +81,7 @@ the filter.
 
 ## Resuming a run
 
-`pretrain` saves its full state (weights, optimizer, step) every 500 steps, and `sft`
+`pretrain` saves its full state (weights, optimizer, step) every 1000 steps, and `sft`
 does it after every epoch. If a run stops, continue it with the same arguments plus
 `--resume`:
 
@@ -200,7 +200,7 @@ uv run midtrain 600 --init models/digit32k/150M/petal-1-150M-base-53375steps.pt 
   AI-written alpaca share of the format mix's supervised tokens. The stage prints the
   realized format token shares by source and the actual replay count.
 - Every step draws 70 % format batches, 30 % replay (`--replay`, `MID_REPLAY`). Format
-  batches use the SFT supervised shape (`sft.format_examples`, prompt tokens masked
+  batches use the SFT supervised shape (`sft.format_example_groups`, prompt tokens masked
   with `-100`, only the answer is scored); replay batches are plain next-token windows
   from `data/train.bin`, so the base distribution does not decay while the markup is
   learnt. `train.bin` and `val.bin` are only read, never rewritten, and the run aborts
