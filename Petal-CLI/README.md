@@ -1,34 +1,36 @@
 # Petal-CLI
 
-Go CLI (`petal`) to download, manage and chat with Petal locally. No account, no API
+Go CLI (`petal-cli`) to download, manage and chat with Petal locally. No account, no API
 key, no remote backend for inference.
 
 Source repository: [github.com/Chloris-Lab/Petal-CLI](https://github.com/Chloris-Lab/Petal-CLI).
 
-- `petal chat` — interactive conversation (Bubble Tea). Works offline once the model is
-  installed.
-- `petal run "prompt"` — single prompt, stdout = answer, stderr = diagnostics
-  (scriptable).
-- `petal models list | info | pull` — local registry, sha256 verification, atomic
-  install.
+- `petal-cli chat` — interactive conversation (Bubble Tea). Works offline once the model is
+  installed. Falls back to a plain line-mode REPL on non-terminals.
+- `petal-cli run "prompt"` (or `petal-cli "prompt"`) — single prompt, streamed answer on
+  stdout, diagnostics on stderr (scriptable; reads stdin when piped).
+- `petal-cli models list | add | use | remove | scan | info | pull` — local models,
+  auto-discovery, default selection, sha256 verification, atomic install, Hugging Face
+  downloads.
+- `petal-cli config ...`, `petal-cli doctor`, `petal-cli version`.
 
 Real inference is done by `python/petal_engine.py` (PyTorch + `petal`), spawned as a
-child process over JSON lines on stdio. The Go binary never reimplements the network
-and never converts weights blindly — see [Inference](inference.md).
+child process over JSON lines on stdio. The Go binary never reimplements the network and
+never converts weights blindly — see [Inference](inference.md).
 
 ## Pages
 
-| Page                        | Content                                                     |
-| --------------------------- | ----------------------------------------------------------- |
-| [Usage](usage.md)           | Commands, chat keys, configuration file, env variables      |
-| [Inference](inference.md)   | The Go → Python sidecar, the JSONL protocol, offline rules  |
-| [Models storage](models.md) | Installed model layout, `manifest.json`, `models pull`      |
+| Page                        | Content                                                       |
+| --------------------------- | ------------------------------------------------------------- |
+| [Usage](usage.md)           | Commands, flags, chat commands, config file, env variables    |
+| [Inference](inference.md)   | The Go → Python sidecar, JSONL protocol, streaming, devices   |
+| [Models storage](models.md) | Discovery, listing, `models add/use/pull`, `manifest.json`    |
 
 ## Install
 
 Prerequisites:
 
-- Go >= 1.22 (tested with 1.27.1).
+- Go >= 1.22 (tested with 1.27.4).
 - Python 3.11+ with the `Petal` venv for real inference:
   ```
   cd ../Petal
@@ -42,28 +44,29 @@ Prerequisites:
 
 ```
 cd Petal-CLI
-go build -o petal ./cmd/petal
-./petal --help
+go build -o petal-cli ./cmd/petal
+./petal-cli doctor
+./petal-cli --help
 ```
 
-Set the engine + python for real inference (auto-detected when you run from Petal-CLI
-next to Petal):
+Python, engine and `src` are auto-detected from the binary location and the current
+directory (`../Petal/.venv/bin/python`, `../Petal/src`, `python/petal_engine.py`). Manual
+override only if auto-detect fails:
 
 ```bash
-# auto: finds ../Petal/.venv/bin/python and ../Petal/src + python/petal_engine.py
-# manual override only if auto-detect fails:
 export PETAL_ENGINE_PATH="$PWD/python/petal_engine.py"
 export PETAL_PYTHON="$PWD/../Petal/.venv/bin/python"
 ```
 
 The previous `MINI_ENGINE_PATH` and `MINI_PYTHON` are still accepted as a fallback.
 
-`petal chat --mock` / `petal run --mock` work without any model (deterministic fake
+`petal-cli chat --mock` / `petal-cli run --mock` work without any model (deterministic fake
 replies, dev only).
 
-Try Petal 1 150M (native `.pt`, no install needed):
+When running next to the Petal repo, local models are discovered automatically from
+`../Petal/models` and `../Petal/exports`, so no setup is needed:
 
 ```bash
-./petal run --model ../Petal/models/digit32k/150M "What is 2+2?" --max-tokens 32
-./petal chat --model ../Petal/models/digit32k/150M
+./petal-cli run "What is 2+2?"
+./petal-cli chat
 ```

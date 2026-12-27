@@ -35,7 +35,7 @@ quickstart and points here for the details.
   pretraining, the format stage, supervised fine-tuning, chat, and export to Hugging
   Face format. Evaluation is integrated in `src/petal/eval/`.
 - **[Petal-CLI](Petal-CLI/README.md)** — the local CLI. `petal chat`, `petal run` and
-  `petal models` talk to a model on your machine through a small Python engine. No
+  `petal-cli models` talk to a model on your machine through a small Python engine. No
   account, no API key, no remote inference.
 - **[web](web/README.md)** — the browser chat UI. A SvelteKit frontend and a Go SSE
   API in one independent git repository (`GautierPicon/web`). No inference backend is
