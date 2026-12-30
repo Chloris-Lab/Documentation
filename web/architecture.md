@@ -6,8 +6,8 @@ delegates generation to a pluggable provider.
 ```
 ┌────────────────────────── browser ───────────────────────────┐
 │  frontend/ — SvelteKit, ssr = false                           │
-│  stores ($state) + localStorage (conversations)                │
-│  lib/api/client.ts → fetch + lib/api/sse.ts → events           │
+│  stores ($state) + localStorage (conversations)               │
+│  lib/api/client.ts → fetch + lib/api/sse.ts → events          │
 └──────────────────┬────────────────────────┬───────────────────┘
                    │ GET /api/models        │ POST /api/chat (SSE)
                    ▼                        ▼

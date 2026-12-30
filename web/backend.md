@@ -13,9 +13,10 @@ routes, validates chat requests, and streams generation over SSE through an
 | `/api/chat` | POST | `text/event-stream` generation stream |
 
 The registry in `backend/internal/models/models.go` currently contains one entry:
-`petal-1-150m`, displayed as `Petal 1 150M`, 150M parameters, 512 context tokens.
-`available` is reported as `true` for local development; it does not imply a real
-inference backend is connected.
+`petal-1-150m`, displayed as `Petal 1 150M`, 150M parameters. Petal 1 has a native
+2048-token context; the registry entry still advertises 512 context tokens and should
+be updated to 2048 to match the model. `available` is reported as `true` for local
+development; it does not imply a real inference backend is connected.
 
 ## POST /api/chat
 
@@ -36,7 +37,8 @@ Request body (unknown fields are rejected by `DisallowUnknownFields`):
 - The body is limited to `MAX_BODY_BYTES`; exceeding it is `invalid_request` with HTTP 413.
 - Messages cannot be empty or more than `MAX_MESSAGES`; each message must be non-empty
   and at most `MAX_MESSAGE_CHARS` characters (counted in runes). The total history is
-  limited to `contextTokens * 4` characters (2048 for the registered model).
+  limited to `contextTokens * 4` characters (2048 with the current registry value of
+  512, 8192 once it advertises the model's 2048-token context).
 
 Validation errors are JSON with HTTP 400 (429 for rate limiting):
 

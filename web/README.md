@@ -76,6 +76,6 @@ web/
     │       ├── components/ sidebar, messages, prompt bar + UI primitives
     │       ├── markdown/  answer rendering
     │       ├── storage/   localStorage backend, conversations, types
-    │       └── stores/    conversations, models, settings ($state)
+    │       └── stores/    conversations, models ($state)
     └── vite.config.ts     SvelteKit + Tailwind + adapter-cloudflare
 ```
