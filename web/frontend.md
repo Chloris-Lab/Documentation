@@ -49,7 +49,6 @@ flags that history will not be kept.
 | --- | --- |
 | `petal:conversations` | `{"version":1,"conversations":[...]}` |
 | `petal:schema-version` | Schema version as a string (`1`) |
-| `petal:theme` | `light`, `dark` or `system` |
 
 `StoredConversation` holds `id`, `title`, `createdAt`, `updatedAt`, `modelId` and
 messages. `StoredMessage` holds `id`, `role`, `content`, `createdAt`, and optional
@@ -64,10 +63,11 @@ then becomes `false`. The title is derived from the first user message (up to 48
 characters, with a 80-character cap on renamed titles).
 
 `src/lib/stores/conversations.svelte.ts` owns the in-memory list, the active
-conversation, sorting by `updatedAt`, create/rename/delete, and message updates. The
-theme lives in `src/lib/stores/settings.svelte.ts` (`light`/`dark`/`system`, following
-`prefers-color-scheme`), and markdown answers are rendered with `marked` + DOMPurify
-in `src/lib/markdown/render.ts`.
+conversation, sorting by `updatedAt`, create/rename/delete, and message updates. The UI
+is dark-only: the black, white and flower-yellow palette lives in `src/routes/layout.css`,
+and `src/lib/components/GradientBlinds.svelte` renders the animated blind backdrop.
+Markdown answers are rendered with `marked` + DOMPurify in
+`src/lib/markdown/render.ts`.
 
 ## Generation lifecycle
 

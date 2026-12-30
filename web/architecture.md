@@ -6,7 +6,7 @@ delegates generation to a pluggable provider.
 ```
 ┌────────────────────────── browser ───────────────────────────┐
 │  frontend/ — SvelteKit, ssr = false                           │
-│  stores ($state) + localStorage (conversations, theme)        │
+│  stores ($state) + localStorage (conversations)                │
 │  lib/api/client.ts → fetch + lib/api/sse.ts → events           │
 └──────────────────┬────────────────────────┬───────────────────┘
                    │ GET /api/models        │ POST /api/chat (SSE)
@@ -51,7 +51,7 @@ startup in `backend/main.go` (`selectProvider`). See [Inference](inference.md).
 ## Data ownership
 
 There is no database, no account and no server-side conversation store. The browser
-keeps conversations and the chosen theme under `petal:*` keys; the backend receives the
+keeps conversations under `petal:*` keys; the backend receives the
 whole message history in each `/api/chat` request and discards it afterwards. This is
 documented in detail in [Frontend](frontend.md#local-storage) and
 [Backend](backend.md#post-apichat).
