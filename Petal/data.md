@@ -92,7 +92,7 @@ Sources (all English):
 - [alpaca-cleaned](https://huggingface.co/datasets/yahma/alpaca-cleaned): **AI-written**
   (generated with an OpenAI model). It adds short, simple answers, but it is capped so
   that it never exceeds 15% of the **supervised tokens** of the chat mix
-  (`AI_MAX_SHARE` in `sft_mix.py`, `--ai-share`; `SFT_AI_SHARE` / `MID_AI_SHARE` in
+  (`AI_MAX_SHARE` in `data/mix/config.py`, `--ai-share`; `SFT_AI_SHARE` / `MID_AI_SHARE` in
   `cloud/run.sh`); human data always dominates. The cap shuffles candidates with a
   fixed seed before keeping a prefix, so the same sources always give the same mix.
 - [gsm8k](https://huggingface.co/datasets/openai/gsm8k) (Petal 1 only): grade-school word
@@ -102,7 +102,7 @@ Sources (all English):
 ### Response filtering
 
 Downloaded pairs and conversations (Dolly, No Robots, oasst2, GSM8K and alpaca,
-single-turn and multi-turn) pass `sft_filter.py` before any tokenization. A response
+single-turn and multi-turn) pass `data/filters.py` before any tokenization. A response
 is dropped when it is empty, contains a `User:` / `Assistant:` / `System:` role leak,
 starts with a preamble ("Sure", "Here is", "Of course", "As an AI…"), ends with a
 question, is repetitive (duplicated line, duplicated sentence or repeated 8-gram), or
@@ -116,7 +116,7 @@ instructions, honesty, language, maths) are not filtered. Each source prints
 
 ### Identity and instruction paraphrases
 
-- [`identity.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/identity.py):
+- [`data/identity.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/data/identity.py):
   identity, small-talk and limits, expanded with paraphrased questions and additional
   answer templates. `identity_pairs` samples unique `(question, answer)` pairs from
   each group without replacement (deterministic seed), up to
@@ -124,7 +124,7 @@ instructions, honesty, language, maths) are not filtered. Each source prints
   `IDENTITY_REPEAT=15`, instead of repeating the same questions fifteen times. The
   version in "I'm Petal {version} {params}M." follows `PETAL_VERSION`
   (`identity_pairs(..., version=...)` overrides it explicitly).
-- [`system_prompts.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/system_prompts.py)
+- [`data/system_prompts.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/data/system_prompts.py)
   (Petal 1 only): the default system prompt plus hand-written variations
   ("Answer in one sentence.", "Answer with a numbered list.", …) whose answers match
   the instruction — this teaches system-prompt obedience and markdown output (lists
@@ -135,8 +135,9 @@ instructions, honesty, language, maths) are not filtered. Each source prints
   uncertainty pairs moved to the honesty generator below. The default persona is
   also written three ways in `SYSTEM_PARAPHRASES`, and one of them replaces the
   canonical text on ~15 % of examples.
-- [`instruction_data.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/instruction_data.py)
-  (Petal 1 only) holds deterministic, seeded synthetic generators; every generated
+- [`data/generators/`](https://github.com/Chloris-Lab/Petal/tree/main/src/petal/data/generators)
+  (Petal 1 only) holds deterministic, seeded synthetic generators (`instructions.py`,
+  `honesty.py`, `language.py`, `math.py`, `stories.py`, `logic.py`); every generated
   target is checked against its own scorer in the tests:
   - **Instructions** (`instruction_pairs`, 24,000 requested): constraints in the
     system line — exact sentences, exact words, strict bullet or numbered lists of
@@ -155,7 +156,9 @@ instructions, honesty, language, maths) are not filtered. Each source prints
     pools): irregular plurals and singulars, antonyms, homophones in controlled
     sentences, controlled grammar-error correction, simpler paraphrase and sentence
     completion.
-- [`math_data.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/math_data.py)
+- [`data/generators/math.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/data/generators/math.py),
+  [`data/generators/stories.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/data/generators/stories.py)
+  and [`data/generators/logic.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/data/generators/logic.py)
   (Petal 1 only): synthetic arithmetic and short maths/logic, deterministic by seed:
   - multiplication tables 1–12 and their inverse divisions, covered exhaustively but
     held to ~10 % of the math mix (`table_share`), so they stay a base and not a crutch;
@@ -179,7 +182,7 @@ instructions, honesty, language, maths) are not filtered. Each source prints
 - Date examples (Petal 1 only): ~400 `What is today's date?` pairs whose answer is copied
   from the `Today is YYYY-MM-DD.` line of the system prompt, with dates spread over
   2024–2027, and ~90 % of the other system prompts carry such a line (`DATE_SHARE` in
-  `sft_utils.py`). The point is to read the date, not to memorise one — see
+  `data/encoding.py`). The point is to read the date, not to memorise one — see
   [Architecture](architecture.md#conversation-format).
 - `chat.py` and prompts never format numbers with separators (3,472 is off-format for
   the digit-split lineage): every example inside numbers is a plain digit run.
@@ -199,7 +202,7 @@ printed per group; humans stay dominant. The CLI exposes `--ai-share`,
 `--resume` refuses a changed mix/replay setting.
 
 Generated prompts are disjoint from the frozen `chat` suite and from the diagnostic
-set by test (exact questions, pairs and 13-grams), and `sft_mix.py` additionally drops
+set by test (exact questions, pairs and 13-grams), and `data/mix/groups.py` additionally drops
 any generated item whose question or answer shares a 13-gram with the frozen `chat`
 files at mix time (`decontam.chat_contamination_set`).
 
@@ -221,7 +224,7 @@ The format stage (`midtrain`, before SFT) uses a chat-only slice of the same rec
 Dolly, No Robots, oasst2, alpaca (same 15 % cap via `--ai-share`), identity,
 small-talk, arithmetic, system-prompt variations, dates, the instruction, honesty
 and language generators (same default family caps via `format_example_groups`) — no
-gsm8k, no `math_data` synthetic arithmetic, stories, skills or logic, and no word
+gsm8k, no synthetic arithmetic, stories, skills or logic, and no word
 problems. It is not a second SFT: 600 steps where the prompt tokens are masked and
 30 % of the batches replay raw text from `data/train.bin`, so the markup lands
 without forgetting how to write English. `--seed` drives sampling and replay;

@@ -55,7 +55,7 @@ Things to keep in mind when changing the code:
   before trimming, so the final share of the family is held and the same sources
   always produce the same mix. Every run prints the realized token shares by
   group instead of only the requested caps. Downloaded SFT pairs and
-  conversations pass `sft_filter` first (preambles, role leaks, trailing
+  conversations pass `data/filters.py` first (preambles, role leaks, trailing
   questions, repetition, over-long answers to simple questions, duplicates and
   near-duplicates); controlled synthetic generators are not filtered. See
   [Data](data.md#sft). Validation (500 examples) is stratified across the six

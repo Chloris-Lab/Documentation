@@ -25,7 +25,7 @@ Training runs on NVIDIA GPUs (CUDA). Source repository:
 | [Training](training.md)                 | `prep`, `pretrain`, `midtrain`, `sft`, resume, training on more data    |
 | [Cloud GPU](cloud-gpu.md)               | The supported path for real training runs (`cloud/run.sh`)              |
 | [Checkpoints](checkpoints.md)           | Files in `models/`, automatic selection, compatibility rules            |
-| [Data](data.md)                         | Pretraining sources, SFT mix, the `identity.py` examples                |
+| [Data](data.md)                         | Pretraining sources, SFT filters, generators and mix                    |
 | [Export to Hugging Face](export-hf.md)  | `.pt` → HF directory, logit parity, Hub upload                          |
 | [Design notes](design-notes.md)         | Things to know before changing the code (tokenizer, prompt, pickles...) |
 
@@ -65,20 +65,35 @@ Petal/
         ├── config.py      model configuration, paths, device selection
         ├── model.py       architecture and text generation
         ├── prompt.py      conversation format shared by sft and chat
-        ├── identity.py    identity, small-talk and arithmetic examples for sft
-        ├── system_prompts.py  default system prompt, dated prompts, obedience
-        │                  variations and paraphrases
-        ├── instruction_data.py  synthetic instruction, honesty and language generators
-        ├── math_data.py   synthetic arithmetic, word problems, logic and mini-skills
-        ├── sft_filter.py  response filter and duplicate removal for SFT datasets
-        ├── sft_mix.py     SFT mix assembly, family caps and group families
         ├── prep.py        tokenizer and data preparation
         ├── pretrain.py    pretraining and distillation
         ├── midtrain.py    format stage: the chat markup before SFT
         ├── teacher.py     download and convert the legacy 150M base for distillation
-        ├── sft.py         fine-tuning into an assistant
+        ├── sft.py         fine-tuning loop: training, resume, checkpoints, CLI
         ├── chat.py        chat interface and decoding defaults
         ├── heldout.py     held-out arithmetic, word-problem, date and format checks
+        ├── training.py    shared training helpers (AdamW groups, batching, eval)
+        ├── data/
+        │   ├── identity.py          identity, small-talk and arithmetic examples
+        │   ├── system_prompts.py    default system prompt, dates, variants, paraphrases
+        │   ├── encoding.py          prompts, segments, supervised encoding
+        │   ├── shares.py            token caps, family caps, stratified validation split
+        │   ├── filters.py           response filter and duplicate removal for SFT datasets
+        │   ├── sources.py           Dolly, No Robots, oasst2, GSM8K, Alpaca loaders
+        │   ├── ngrams.py            n-gram normalization and overlap helpers
+        │   ├── contamination.py     small_lm and chat contamination sets
+        │   ├── generators/
+        │   │   ├── instructions.py  instruction-following generators
+        │   │   ├── honesty.py       honesty / grounding generators
+        │   │   ├── language.py      language-skill generators
+        │   │   ├── math.py          arithmetic, tables and mini-skills
+        │   │   ├── stories.py       narrative word problems
+        │   │   └── logic.py         sequences, chains, implications, syllogisms
+        │   └── mix/
+        │       ├── config.py        mix shares, families and family lookup
+        │       ├── chat.py          filtered chat sources and Alpaca cap
+        │       ├── groups.py        format-stage groups and generated-family caps
+        │       └── sft_plan.py      full SFT mix, maths cap, stratified split
         ├── eval/
         │   ├── diagnostics.py  behavioural diagnostics and decoding profiles
         │   ├── chat.py    frozen chat suite scoring
