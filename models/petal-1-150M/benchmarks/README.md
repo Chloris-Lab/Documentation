@@ -9,13 +9,16 @@ context) and pinned in
 | Suite                                        | Status                                                |
 | -------------------------------------------- | ----------------------------------------------------- |
 | `small_lm` (ten zero-shot tasks)             | run — [scores](small_lm.md)                           |
-| `chat` (frozen 198-prompt held-out suite)    | not run yet — no result directory exists              |
-| behavioural diagnostics (`petal-eval diagnose`) | not run yet — no result directory exists            |
+| `chat` (frozen 198-prompt held-out suite)    | run — [scores](chat.md)                               |
+| behavioural diagnostics (`petal-eval diagnose`) | run — [metrics](diagnostics.md)                    |
 
 ## Where the scores live
 
 - Raw runs: `Petal/results/petal-1-150M-base/small_lm/20261117-195710/` and
   `Petal/results/petal-1-150M/small_lm/20261117-163149/`.
+- Chat and diagnostics baselines (2027-01-02): `Petal/results/<model>/chat/` and
+  `Petal/results/<model>/diagnostics/` for `petal-1-150M-base`,
+  `petal-1-150M-format` and `petal-1-150M`.
 - The earlier assistant run (before the re-SFT) is kept at
   `Petal/results/petal-1-150M/small_lm/20261116-151501/`.
 - Reports: `Petal/reports/public/` and `Petal/reports/private/`, each with `with_base`
@@ -29,5 +32,5 @@ context) and pinned in
 
 The assistant is evaluated **in base format**, not with its chat template: `small_lm`
 is a zero-shot completion suite and is not a verdict of chat quality. The assistant
-trades some `small_lm` points for its chat behaviour; chat quality is what the `chat`
-suite and the diagnostics measure once they are run.
+trades some `small_lm` points for its chat behaviour; chat quality is measured by the
+`chat` suite and the diagnostics.
