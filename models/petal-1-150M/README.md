@@ -18,7 +18,7 @@ model and is the first release under the **Chloris / Petal** name.
 | Format-stage checkpoint | `models/digit32k/150M/petal-1-150M-base-53975steps.pt`                           |
 | Assistant checkpoint   | `models/digit32k/150M/petal-1-150M.pt`                                            |
 | Hugging Face           | `GautierP/Petal-1-150M` — assistant at the root, base under `base/`               |
-| Evaluation             | `petal-1-150M-base` and `petal-1-150M` in `models.yaml`, both `public: true`      |
+| Evaluation             | `petal-1-150M-base`, `petal-1-150M-format` and `petal-1-150M` in `models.yaml` (only the first and last are `public: true`) |
 | Status                 | public release                                                                    |
 
 ## Pages
@@ -41,7 +41,9 @@ model and is the first release under the **Chloris / Petal** name.
 | `petal-1-150M.pt`                             | assistant     | SFT epoch 1/1, step 9065, SFT val loss 2.437                    | `fd127301`       |
 | `petal-1-150M-before-retrain.pt`              | assistant (old) | SFT epoch 2/2, step 18706, SFT val loss 3.210                  | `01a35069`       |
 
-The base `53375` and the assistant `petal-1-150M.pt` are the two entries pinned in
+The base `53375`, the format-stage checkpoint `53975` (`petal-1-150M-format`, pinned
+as an internal intermediate, not `public: true`) and the assistant `petal-1-150M.pt` are
+the native entries pinned in
 [`models.yaml`](https://github.com/Chloris-Lab/Petal/blob/main/models.yaml). The base
 val loss is the next-token loss on `val.bin`; the SFT val loss is measured on the
 stratified SFT validation mix and is not comparable to the base number.
