@@ -59,6 +59,8 @@ the pages under [web/](web/README.md).
 - **I want to chat with a model locally** → [Petal-CLI](Petal-CLI/README.md), then
   [usage](Petal-CLI/usage.md). Works with the checkpoints already in Petal.
 - **I want to understand the models** → [Petal architecture](Petal/architecture.md).
+- **I want to know what a model saw, how it was trained and what it scored** →
+  [Models](models/README.md): one folder per model (Petal 1 150M, the Mini-LLM sizes).
 - **I want to train / continue training** → [Petal training](Petal/training.md)
   and [cloud GPU](Petal/cloud-gpu.md).
 - **I want to evaluate a model** → [Evaluation](Petal/eval/README.md), its
@@ -85,5 +87,6 @@ the pages under [web/](web/README.md).
 | Category                  | What it documents                                                    |
 | ------------------------- | -------------------------------------------------------------------- |
 | [Petal](Petal/)     | Model architecture, training pipeline, checkpoints, data, export, evaluation |
+| [Models](models/)         | One folder per model: context, architecture, data, training, benchmarks |
 | [Petal-CLI](Petal-CLI/)   | CLI usage, inference engine, model storage, configuration file        |
 | [web](web/)               | Browser UI, Go API, SSE contract, local storage, inference provider   |

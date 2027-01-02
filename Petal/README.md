@@ -28,6 +28,7 @@ Training runs on NVIDIA GPUs (CUDA). Source repository:
 | [Data](data.md)                         | Pretraining sources, SFT filters, generators and mix                    |
 | [Export to Hugging Face](export-hf.md)  | `.pt` → HF directory, logit parity, Hub upload                          |
 | [Design notes](design-notes.md)         | Things to know before changing the code (tokenizer, prompt, pickles...) |
+| [Models](../models/README.md)           | One folder per trained model: context, data, training, benchmarks       |
 
 ## Quickstart
 
