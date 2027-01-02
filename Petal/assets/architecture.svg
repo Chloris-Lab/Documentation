@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1320" viewBox="0 0 1100 1320" font-family="Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a7fc1"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="1320" fill="#ffffff"/>
+
+  <!-- Softmax -->
+  <rect x="300" y="40" width="340" height="48" rx="4" fill="#cfe8c4" stroke="#5f8f58" stroke-width="1.5"/>
+  <text x="470" y="70" text-anchor="middle" font-size="18" fill="#1f2d1c">Softmax</text>
+  <text x="665" y="60" font-size="13" fill="#444">only in the loss / sampling</text>
+  <text x="665" y="77" font-size="13" fill="#444">head returns logits (cross-entropy)</text>
+  <line x1="470" y1="118" x2="470" y2="92" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="482" y="112" font-size="12" fill="#666">logits (B, T, 32768)</text>
+
+  <!-- Linear head -->
+  <rect x="300" y="118" width="340" height="48" rx="4" fill="#d7ddf5" stroke="#6a76a8" stroke-width="1.5"/>
+  <text x="470" y="138" text-anchor="middle" font-size="17" fill="#1f2438">Linear head (output projection)</text>
+  <text x="470" y="157" text-anchor="middle" font-size="12" fill="#333">dim × vocab</text>
+  <text x="665" y="138" font-size="13" fill="#444">tied to the embeddings:</text>
+  <text x="665" y="155" font-size="13" fill="#444">head.weight = emb.weight</text>
+  <line x1="470" y1="193" x2="470" y2="170" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Final RMSNorm -->
+  <rect x="300" y="193" width="340" height="42" rx="4" fill="#f5f0b8" stroke="#a89d4f" stroke-width="1.5"/>
+  <text x="470" y="220" text-anchor="middle" font-size="17" fill="#2d2a12">RMSNorm</text>
+  <text x="665" y="219" font-size="13" fill="#444">final norm before the head</text>
+  <line x1="470" y1="270" x2="470" y2="239" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Nx block -->
+  <rect x="120" y="270" width="780" height="815" rx="10" fill="none" stroke="#b47a72" stroke-width="1.8" stroke-dasharray="7 5"/>
+  <text x="142" y="302" font-size="21" font-weight="bold" fill="#b47a72">× N</text>
+  <text x="190" y="302" font-size="13" fill="#8a5a54">18 layers for Petal 1 150M</text>
+
+  <!-- add 2 -->
+  <circle cx="470" cy="312" r="15" fill="#ffffff" stroke="#8a5a54" stroke-width="1.8"/>
+  <line x1="461" y1="312" x2="479" y2="312" stroke="#8a5a54" stroke-width="1.8"/>
+  <line x1="470" y1="303" x2="470" y2="321" stroke="#8a5a54" stroke-width="1.8"/>
+  <text x="665" y="316" font-size="13" fill="#444">residual add of x'</text>
+  <line x1="470" y1="375" x2="470" y2="331" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Feed Forward SwiGLU -->
+  <rect x="300" y="375" width="340" height="95" rx="4" fill="#c9e2f3" stroke="#5f8fb0" stroke-width="1.5"/>
+  <text x="470" y="401" text-anchor="middle" font-size="17" fill="#152a38">Feed Forward (SwiGLU)</text>
+  <text x="470" y="425" text-anchor="middle" font-size="13" fill="#233">w2( silu(w1(x)) · w3(x) )</text>
+  <text x="470" y="447" text-anchor="middle" font-size="12" fill="#444">w1, w3 : dim → ffn · w2 : ffn → dim · no bias</text>
+  <text x="665" y="410" font-size="13" fill="#444">dim 768 → ffn 2048 → dim 768</text>
+  <text x="665" y="428" font-size="13" fill="#444">(SwiGLU, no bias)</text>
+  <line x1="470" y1="515" x2="470" y2="474" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- RMSNorm 2 -->
+  <rect x="300" y="515" width="340" height="42" rx="4" fill="#f5f0b8" stroke="#a89d4f" stroke-width="1.5"/>
+  <text x="470" y="542" text-anchor="middle" font-size="17" fill="#2d2a12">RMSNorm</text>
+  <line x1="470" y1="607" x2="470" y2="561" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- add 1 -->
+  <circle cx="470" cy="625" r="15" fill="#ffffff" stroke="#8a5a54" stroke-width="1.8"/>
+  <line x1="461" y1="625" x2="479" y2="625" stroke="#8a5a54" stroke-width="1.8"/>
+  <line x1="470" y1="616" x2="470" y2="634" stroke="#8a5a54" stroke-width="1.8"/>
+  <text x="665" y="629" font-size="13" fill="#444">residual add of x</text>
+  <line x1="470" y1="690" x2="470" y2="644" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Self-Attention -->
+  <rect x="300" y="690" width="340" height="100" rx="4" fill="#f8ddb5" stroke="#b08b4f" stroke-width="1.5"/>
+  <text x="470" y="716" text-anchor="middle" font-size="17" fill="#3a2a12">Self-Attention (causal)</text>
+  <text x="470" y="741" text-anchor="middle" font-size="13" fill="#333">multi-head: 12 Q heads = 12 K/V heads</text>
+  <text x="470" y="761" text-anchor="middle" font-size="13" fill="#333">Q, K, V = qkv(x) · RoPE on Q and K</text>
+  <text x="470" y="781" text-anchor="middle" font-size="12" fill="#555">no GQA / MQA · no bias</text>
+  <text x="665" y="720" font-size="13" fill="#444">scaled_dot_product_attention,</text>
+  <text x="665" y="738" font-size="13" fill="#444">causal mask</text>
+  <text x="665" y="761" font-size="13" fill="#444">KV cache: forward_cached only</text>
+  <text x="665" y="779" font-size="13" fill="#444">(generation), not training</text>
+
+  <!-- Q K V arrows and RoPE badges -->
+  <line x1="380" y1="900" x2="380" y2="795" stroke="#4a7fc1" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <line x1="470" y1="900" x2="470" y2="795" stroke="#4a7fc1" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <line x1="560" y1="900" x2="560" y2="795" stroke="#4a7fc1" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <text x="364" y="845" text-anchor="end" font-size="20" font-weight="bold" fill="#1f2438">Q</text>
+  <text x="454" y="845" text-anchor="end" font-size="20" font-weight="bold" fill="#1f2438">K</text>
+  <text x="544" y="845" text-anchor="end" font-size="20" font-weight="bold" fill="#1f2438">V</text>
+  <circle cx="328" cy="838" r="11" fill="#4a7fc1"/>
+  <text x="328" y="843" text-anchor="middle" font-size="12" fill="#ffffff">↻</text>
+  <circle cx="418" cy="838" r="11" fill="#4a7fc1"/>
+  <text x="418" y="843" text-anchor="middle" font-size="12" fill="#ffffff">↻</text>
+  <circle cx="682" cy="838" r="10" fill="#4a7fc1"/>
+  <text x="682" y="843" text-anchor="middle" font-size="11" fill="#ffffff">↻</text>
+  <text x="700" y="842" font-size="13" fill="#444">RoPE (rotary) on Q and K only</text>
+
+  <!-- RMSNorm bottom -->
+  <rect x="300" y="900" width="340" height="42" rx="4" fill="#f5f0b8" stroke="#a89d4f" stroke-width="1.5"/>
+  <text x="470" y="927" text-anchor="middle" font-size="17" fill="#2d2a12">RMSNorm</text>
+  <text x="665" y="926" font-size="13" fill="#444">pre-norm (applied inside the block)</text>
+
+  <!-- input arrow through block bottom -->
+  <line x1="470" y1="1120" x2="470" y2="947" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="482" y="1000" font-size="12" fill="#666">x (B, T, 768)</text>
+
+  <!-- residual bypasses -->
+  <path d="M 470 1045 H 195 V 625 H 452" fill="none" stroke="#8a5a54" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="470" cy="1045" r="4" fill="#8a5a54"/>
+  <text x="185" y="665" text-anchor="end" font-size="14" fill="#8a5a54">x</text>
+  <path d="M 470 588 H 225 V 312 H 452" fill="none" stroke="#8a5a54" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="470" cy="588" r="4" fill="#8a5a54"/>
+  <text x="215" y="340" text-anchor="end" font-size="14" fill="#8a5a54">x'</text>
+
+  <!-- Embeddings -->
+  <rect x="300" y="1120" width="340" height="46" rx="4" fill="#f3d1dc" stroke="#b07a90" stroke-width="1.5"/>
+  <text x="470" y="1149" text-anchor="middle" font-size="17" fill="#3a1c28">Embeddings</text>
+  <text x="665" y="1140" font-size="13" fill="#444">vocab × dim = 32,768 × 768</text>
+  <text x="665" y="1157" font-size="13" fill="#444">tied with the output head</text>
+  <line x1="470" y1="1210" x2="470" y2="1171" stroke="#333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="470" y="1232" text-anchor="middle" font-size="15" fill="#333">Input token ids (B, T)</text>
+
+  <!-- Title -->
+  <text x="470" y="1278" text-anchor="middle" font-size="27" font-weight="bold" fill="#111">Petal 1 150M — Llama-style decoder</text>
+  <text x="470" y="1302" text-anchor="middle" font-size="13" fill="#666">Petal / Chloris · 18 layers · dim 768 · 12 heads · ffn 2048 · ctx 2048 · digit32k · 152.6M params · from scratch in PyTorch</text>
+</svg>

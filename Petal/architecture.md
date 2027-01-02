@@ -5,6 +5,72 @@ SwiGLU feed-forward, and an embedding matrix shared with the output head. Everyt
 lives in `Cfg` (`PRESETS` in
 [`config.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/config.py)).
 
+## Schéma
+
+A Llama-style decoder-only transformer: one stack of `c.layers` identical pre-norm
+blocks, with no bias anywhere and no dropout. `model.py` implements it,
+`modeling_petal_llm.py` repeats the same math for Hugging Face. Read the diagram from
+the bottom (input) to the top (output):
+
+![Petal architecture: Llama-style decoder — Input → Embeddings → × N blocks (RMSNorm, causal multi-head self-attention with Q/K/V and RoPE, residual add, RMSNorm, SwiGLU feed-forward, residual add) → RMSNorm → Linear head tied to the embeddings → logits → Softmax (loss / sampling only)](assets/architecture.svg)
+
+This is the Llama decoder layout (RMSNorm, RoPE, causal attention, SwiGLU, pre-norm
+residuals). Compared with the generic Llama figure, this implementation differs on
+four points: attention is plain multi-head (not GQA/MQA), the KV cache is only the
+generation path (`forward_cached`, not a different attention), the output head is tied
+to the embedding (`head.weight = emb.weight`, not a separate matrix), and the head
+returns logits — the softmax is not a layer, it belongs to the cross-entropy during
+training and to sampling during generation.
+
+- **Embedding** — `nn.Embedding(vocab, dim)`; `head.weight` is the same tensor
+  (`head.weight = emb.weight`), so the input embedding and the output projection are tied.
+- **Attention** — `qkv = Linear(dim, 3 × dim, bias=False)` splits into `c.heads` heads of
+  `dim / heads` dimensions. RoPE (base 10 000) is applied to `q` and `k` only, then
+  `scaled_dot_product_attention` runs with a causal mask; `o = Linear(dim, dim, bias=False)`
+  projects the concatenated heads back.
+- **SwiGLU** — `w1`, `w3: dim → ffn`, `w2: ffn → dim`, all without bias:
+  `w2(silu(w1(x)) * w3(x))`.
+- **Pre-norm residuals** — `n1` and `n2` are `RMSNorm` applied to the block input;
+  the attention and MLP outputs are added to the residual stream. The two `⊕ add` boxes
+  above stand for these residual adds.
+- **Head** — a final `RMSNorm`, then the tied linear head gives the logits. With
+  `targets`, the loss is the mean cross-entropy over `logits.view(-1, vocab)`.
+- **Generation** — `LLM.generate` samples from a growing sequence (temperature, top-k,
+  optional repetition penalty, 4-gram blocking, stop strings) and `forward_cached`
+  keeps a per-layer KV cache so each new token only runs the last position. Positions
+  are capped at `c.ctx` (the RoPE table is built for `ctx` positions).
+- **Initialisation** — normal(0, 0.02) on Linear and Embedding weights; the output
+  projections (`attn.o`, `mlp.w2`) are scaled by `1 / sqrt(2 × layers)`.
+
+Tensor shapes for the Petal 1 150M (`dim=768`, `layers=18`, `heads=12`, `ffn=2048`,
+`vocab=32768`):
+
+| Point in the graph          | Shape                       |
+| --------------------------- | --------------------------- |
+| `idx`                       | `(B, T)`                    |
+| `x` after the embedding     | `(B, T, 768)`               |
+| per-head `q`, `k`, `v`      | `(B, 12, T, 64)`            |
+| `w1(x)` / `w3(x)`           | `(B, T, 2048)`              |
+| logits                      | `(B, T, 32768)`             |
+| parameters                  | 152,596,224 (127,430,400 without embeddings) |
+
+## Pipeline
+
+```
+prep ──► pretrain ──► midtrain ──► sft ──► chat / export HF
+ │          │             │          │          │
+ │          │             │          │          ├─ export: config.json, model.safetensors,
+ │          │             │          │          │          tokenizer.json, chat_template.jinja
+ │          │             │          │          └─ chat: local generation through the same prompt
+ │          │             │          └─ sft: supervised answers, prompt tokens masked
+ │          │             └─ midtrain: 600-step format stage on the base (Petal 1 only)
+ │          └─ pretrain: next-token prediction on FineWeb-Edu + Wikipedia
+ └─ prep: BPE tokenizer, tokenized train.bin / val.bin, 13-gram decontamination
+
+petal-eval: small_lm (zero-shot benchmarks) and chat (frozen held-out chat suite),
+            run on a checkpoint directly, next to the training pipeline.
+```
+
 ## Sizes
 
 | Setting                   | 40M        | 70M        | 150M (Petal 1)   |
