@@ -67,15 +67,22 @@ Petal/
         ├── prompt.py      conversation format shared by sft and chat
         ├── identity.py    identity, small-talk and arithmetic examples for sft
         ├── system_prompts.py  default system prompt, dated prompts, obedience
-        │                  variations, uncertainty
-        ├── math_data.py   synthetic arithmetic and mini-skills for the Petal 1 SFT
+        │                  variations and paraphrases
+        ├── instruction_data.py  synthetic instruction, honesty and language generators
+        ├── math_data.py   synthetic arithmetic, word problems, logic and mini-skills
+        ├── sft_filter.py  response filter and duplicate removal for SFT datasets
+        ├── sft_mix.py     SFT mix assembly, family caps and group families
         ├── prep.py        tokenizer and data preparation
         ├── pretrain.py    pretraining and distillation
         ├── midtrain.py    format stage: the chat markup before SFT
         ├── teacher.py     download and convert the legacy 150M base for distillation
         ├── sft.py         fine-tuning into an assistant
-        ├── chat.py        chat interface
+        ├── chat.py        chat interface and decoding defaults
         ├── heldout.py     held-out arithmetic, word-problem, date and format checks
+        ├── eval/
+        │   ├── diagnostics.py  behavioural diagnostics and decoding profiles
+        │   ├── chat.py    frozen chat suite scoring
+        │   └── ...        backend, registry, runner, reports
         ├── checkpoints.py saving, loading and selecting checkpoints
         ├── configuration_petal_llm.py  HF config (deploys as config.json)
         ├── modeling_petal_llm.py       HF model, same math as model.py

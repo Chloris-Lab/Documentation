@@ -12,7 +12,7 @@ These choices are fixed so that every number in this repository is comparable wi
 | Few-shot  | 0                                                   | Small models gain little from examples, and published zero-shot numbers exist for the references |
 | Precision | float32                                             | No rounding differences between models                                                           |
 | Examples  | Full test sets for reported numbers (`limit: null`) | A limit is only for smoke tests; the chat suite uses its frozen 198 items                        |
-| Decoding  | Greedy, for the few generative uses                 | Deterministic; chat uses `do_sample=False`, `temperature=0.0`, `max_gen_toks=128`                 |
+| Decoding  | Greedy, for the few generative uses                 | Deterministic; chat uses `do_sample=False`, `temperature=0.0`, `max_gen_toks=128`, with no repetition penalty and no n-gram blocking: the suite measures the raw model. The CLI/export defaults add a bounded repetition penalty, 4-gram blocking and stop markers; `petal-eval diagnose` compares both |
 | Device    | `cuda`, on the Linux GPU server; recorded in every run | The code refuses to run on macOS, so no local numbers can enter the results                    |
 | Context   | Model-native; optional `max_length` cap (ceiling 8192) | Every model runs at its native context; SmolLM2-135M's native 8192 is supported               |
 | Batch     | 4 for `small_lm`, 8 for `chat`                      | Memory-safe at the suite context; batch size must not change scores (checked by `petal-eval check`) |
@@ -51,9 +51,13 @@ The primary metric of each task is declared in `suites/small_lm.yaml` before any
 | conversation   | `conversation.jsonl` | 20   | acc            | null   |
 
 - Each item is JSON with `id`, `system`, optional `history` (answered turns), `question`, `target` and a deterministic `check`. Prompts are rendered with `prompt.format_history` / `prompt.format_prompt`, the exact training format: the `System:` line first, then each `User:` / `Assistant:` turn, and finally `User: <question>\nAssistant:`.
-- Generation is greedy (`do_sample: false`, temperature 0), stops at `\nUser:` or `\nSystem:`, and is limited to 128 new tokens. Scoring is deterministic and extracts the answer rather than matching the target string blindly: `rules` (required/forbidden normalized patterns), `contains` (accepted strings), `format` (bullet, numbered, word, sentence or code-block shape), `numeric` (last number with comma/negative/decimal handling), `date` (ISO, slash and month-name formats) and `uncertainty` (explicit uncertainty phrases).
-- The prompts are held out from the training generators (identity, format variations, arithmetic, word problems, dates and uncertainty pairs), and the test suite verifies the disjointness. Every target scores 1.0 under its own check.
+- Generation is greedy (`do_sample: false`, temperature 0), stops at `\nUser:` or `\nSystem:`, and is limited to 128 new tokens; no repetition penalty and no n-gram blocking are applied, so loops and repetition are part of the measurement. Scoring is deterministic and extracts the answer rather than matching the target string blindly: `rules` (required/forbidden normalized patterns), `contains` (accepted strings), `format` (bullet, numbered, word, sentence or code-block shape), `numeric` (last number with comma/negative/decimal handling), `date` (ISO, slash and month-name formats) and `uncertainty` (explicit uncertainty phrases, including missing-text phrases such as "The text does not say.").
+- The prompts are held out from the training generators (identity, format variations, arithmetic, word problems, dates, uncertainty, instructions, honesty, language and logic), and the test suite verifies the disjointness; generated training prompts are also checked against the chat suite with the 13-gram filter. Every target scores 1.0 under its own check.
 - The suite signature used for run selection includes the kind, task list, max generation length and the SHA-256 of the frozen task files (`data_sha256` in the run metadata), so a modified prompt set cannot silently reuse old results.
+
+## Behavioural diagnostics
+
+`suites/diagnostics/behaviour.jsonl` is a frozen 60-item diagnostic set, separate from the scored protocol suites and held out from every training generator. It covers loops, short maths, language, logic, paired honesty and instruction following. `petal-eval diagnose MODEL` runs it with two decoding profiles — raw greedy (`top_k=1`, no penalties) and the CLI defaults (`temperature=0.7`, `top_k=40`, bounded repetition penalty, 4-gram blocking, stop markers) — and reports repetition metrics (token-limit hits, duplicated lines, repeated 4/5/8-grams, distinct-token ratio, absence of EOS), concision and preambles, instruction following by family, paired honesty (abstention on unanswerable items and accuracy on easy answerable items) and per-category accuracy. Diagnostics are not protocol scores; their outputs are stored under `results/<model>/diagnostics/<timestamp>/` and are never selected by the suite reports. The chat suite itself stays raw greedy; the CLI defaults it is compared with are documented in [Export to Hugging Face](../export-hf.md).
 
 ## Models
 
@@ -95,7 +99,7 @@ decontaminated against this suite before any model used for it is trained:
   multi-turn conversations).
 - The number of skipped documents is recorded in `data/meta.json` (`skipped_contaminated_docs`).
 - GSM8K `train` examples are filtered against `test` near-duplicates the same way.
-- The `chat` prompts are frozen and held out from the training generators; the tests verify that no prompt comes from the identity, format, arithmetic, word-problem, date or uncertainty generators.
+- The `chat` prompts and the diagnostic set are frozen and held out from the training generators; the tests verify that no prompt comes from the identity, format, arithmetic, word-problem, date, instruction, honesty, language or logic generators. At mix time, generated prompts sharing a 13-gram with the frozen `chat` files are also dropped.
 
 Auditing the corpus against the benchmark sets a second time, after the training run, is
 not possible for a multi-hundred-billion-token ingest without saving a copy; the guarantee

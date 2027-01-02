@@ -18,6 +18,7 @@ cloning anything.
 | `check MODEL [--device cuda]`  | Likelihood batch invariance, generation cache/batch invariance, device agreement, untrained control |
 | `run SUITE MODEL... [--all]`   | Evaluates models, saves each run in `results/`, rebuilds reports |
 | `report SUITE`                 | Rebuilds four report variants (`private`/`public` × `with_base`/`without_base`, + plots) from existing results |
+| `diagnose MODEL`               | Runs the frozen behavioural diagnostic set with raw greedy and CLI-default decoding, saves metrics and a markdown report under `results/<model>/diagnostics/` |
 
 Regular workflow: `run` always rebuilds the four report variants from the latest runs, so a
 benchmark never ends without images:
@@ -71,6 +72,27 @@ prefer the latest pinned run over a provisional one for the same model and suite
 the suite's `data_sha256` and old runs stop matching the current suite signature.
 `run chat` on `--all` excludes unpinned models unless `--allow-unpinned` is given,
 like `small_lm`.
+
+Behavioural diagnostics use the separate frozen set in
+`suites/diagnostics/behaviour.jsonl` (60 items across loops, maths, language,
+logic, honesty and instruction following, held out from training generators):
+
+```
+uv run petal-eval diagnose petal-1-150M --device cuda
+uv run petal-eval diagnose petal-1-150M --device cuda --allow-unpinned --max-new-tokens 128
+```
+
+`diagnose` only applies to native models. It compares the `greedy` profile
+(`top_k=1`, no repetition penalty, no n-gram blocking) with the `cli` profile
+(`temperature=0.7`, `top_k=40`, repetition penalty 1.15 on a recent 128-token
+window, no-repeat 4-grams on generated tokens, stop at `\nUser:` / `\nSystem:`),
+both capped at `--max-new-tokens` (default 128) with a fixed per-item seed for
+the sampled profile. The report covers repetition (token-limit hits, duplicated
+lines, repeated 4/5/8-grams, distinct-token ratio, absence of EOS), concision and
+preambles, accuracy by category, instruction following by family and paired
+honesty (unanswerable abstention vs easy answerable accuracy). It writes
+`diagnostics.json`, `meta.json` and `report.md` under
+`results/<model>/diagnostics/<timestamp>/`; it does not touch suite reports.
 
 ## Adding a model
 

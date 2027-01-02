@@ -20,7 +20,7 @@ cloud/run.sh teacher # download + convert the legacy 150M base teacher (legacy r
 cloud/run.sh smoke   # 100-step check, note the tok/s
 cloud/run.sh train   # 53,375 steps, background, adds --resume automatically
 cloud/run.sh midtrain # 600-step format stage on that base, background
-cloud/run.sh sft     # 1 epoch, 15% replay, AI math caps, on the format-stage base when it exists
+cloud/run.sh sft     # 1 epoch, 15% replay, family caps, on the format-stage base when it exists
 cloud/run.sh eval    # protocol v3 small_lm suite, on the pod GPU
 cloud/run.sh test    # pytest, training + eval
 cloud/run.sh export-hf # tests, then export base + assistant
@@ -58,22 +58,30 @@ environment and the vocab and data guards are in place before `prep` is started.
 - `midtrain` runs the format stage between `train` and `sft`: `MID_STEPS` (600),
   `MID_REPLAY` (0.3, share of raw-text batches from `data/train.bin`), `MID_LR_MAX`
   (1e-4), `MID_LR_MIN` (1e-5), `MID_WARMUP` (50), `MID_AI_SHARE` (0.15 cap on AI-written
-  alpaca as a share of supervised tokens) and `PETAL_SEED`; it prints the realized mix
-  token shares and the actual replay count. It writes
+  alpaca as a share of supervised tokens) and `PETAL_SEED`; the format mix also
+  includes the instruction, honesty and language generators with their default
+  family caps. It prints the realized mix token shares and the actual replay count.
+  It writes
   `models/<lineage>/<size>/petal-<version>-<size>-base-<steps+MID_STEPS>steps.pt` (legacy runs write
   `mini-llm-base-<size>-<steps+MID_STEPS>steps.pt`); `sft` uses
   that file when it exists, and the pretrained checkpoint when it does not.
 - The learning-rate schedule is passed explicitly in the command, not hidden in the
   code: `train`/`smoke` run `pretrain` with `--lr --lr-cont --lr-min --warmup`,
   `midtrain` with `--lr-max --lr-min --warmup`, and
-  `sft` with `--lr-max --lr-min --warmup --replay --ai-share --math-share --seed`.
+  `sft` with `--lr-max --lr-min --warmup --replay --ai-share --math-share
+  --instruction-share --honesty-share --language-share --seed`.
   Defaults per `SIZE` (40M/150M: 5e-4 / 3e-4 / 5e-5 / 1000; 70M: 6e-4 / 3e-4 / 6e-5 /
-  500; SFT: 1e-4 / 1e-5 / 100 / 0.15 replay, 0.15 AI share, 0.3 math share; seed 1234)
+  500; SFT: 1e-4 / 1e-5 / 100 / 0.15 replay, 0.15 AI share, 0.20 math family,
+  0.12 instruction, 0.06 honesty, 0.08 language; seed 1234)
   can be overridden from the environment with `LR_MAX`, `LR_CONT`, `LR_MIN`, `LR_WARMUP`,
   `SFT_LR_MAX`, `SFT_LR_MIN`, `SFT_LR_WARMUP`, `SFT_REPLAY`, `SFT_AI_SHARE`,
-  `SFT_MATH_SHARE`, `MID_AI_SHARE`, `PETAL_SEED` (and `SFT_EPOCHS` for the epoch count).
-  `pretrain`/`midtrain`/`sft` print the full schedule, seed and realized mix shares
-  before starting.
+  `SFT_MATH_SHARE`, `SFT_INSTRUCTION_SHARE`, `SFT_HONESTY_SHARE`,
+  `SFT_LANGUAGE_SHARE`, `MID_AI_SHARE`, `PETAL_SEED` (and `SFT_EPOCHS` for the epoch
+  count). `pretrain`/`midtrain`/`sft` print the full schedule, seed and realized mix
+  shares before starting; `sft` also prints the stratified validation family counts.
+  The format stage (`midtrain`) builds its mix from the same filtered chat sources,
+  identity/arithmetic, variations, dates and the instruction/honesty/language
+  generators, with the default instruction/honesty/language caps.
 - The architecture is passed explicitly too: `train`/`smoke` also carry
   `--dim --layers --heads --ffn --vocab --ctx` (40M: 512 / 8 / 8 / 1408 / 32768 / 1024;
   70M: 640 / 12 / 10 / 1728 / 16384 / 512; 150M Petal 1: 768 / 18 / 12 / 2048 / 32768 /

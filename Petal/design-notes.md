@@ -45,20 +45,39 @@ Things to keep in mind when changing the code:
   checkpoint chat-shaped and unrecoverable; leaving it to SFT spends supervised budget on
   `System:`/`User:`/`Assistant:` instead of on answers.
 - SFT mix limits are shares of **supervised tokens**, not example counts:
-  `--ai-share` (default `AI_MAX_SHARE` 0.15) caps alpaca, `--math-share` (default
-  `MATH_MAX_SHARE` 0.3) caps synthetic maths and word problems on top of the chat
-  data; both must be in `[0, 1)`. `cap_share_tagged` shuffles with a fixed seed before
-  trimming, so the same sources always produce the same mix. Every run prints the
-  realized token shares by source instead of only the requested caps. See
-  [Data](data.md#sft). `sft` also draws `SFT_REPLAY` (0.15, `--replay`) of its
-  microbatches as raw windows from `data/train.bin` with a separate seed-derived RNG
-  stream, mirroring the format stage — this is what keeps the base distribution (and
-  wikitext/lambada) from collapsing during SFT. Validation loss is weighted by
-  supervised tokens, AdamW applies weight decay only to matrices (`ndim >= 2`), and
-  both `pretrain`/`midtrain`/`sft` seed Python/NumPy/torch/CUDA with `seed_all`
-  (default 1234, `--seed` / `PETAL_SEED`), saved in checkpoints and checked on
-  `--resume`. Identity-leaky assistant turns are dropped everywhere, including inside
-  multi-turn conversations.
+  `--ai-share` (default `AI_MAX_SHARE` 0.15) caps alpaca; `--math-share` (default
+  `MATH_MAX_SHARE` 0.2) caps the whole maths family (GSM8K, arithmetic, synthetic
+  arithmetic, stories, skills and logic); `--instruction-share` (0.12) caps the
+  instruction/style family (variations, dates, instructions);
+  `--honesty-share` (0.06) and `--language-share` (0.08) cap the honesty and
+  language generators. All must be in `[0, 1)`. `cap_family_share` subtracts the
+  family tokens already in the mix from the budget and shuffles with a fixed seed
+  before trimming, so the final share of the family is held and the same sources
+  always produce the same mix. Every run prints the realized token shares by
+  group instead of only the requested caps. Downloaded SFT pairs and
+  conversations pass `sft_filter` first (preambles, role leaks, trailing
+  questions, repetition, over-long answers to simple questions, duplicates and
+  near-duplicates); controlled synthetic generators are not filtered. See
+  [Data](data.md#sft). Validation (500 examples) is stratified across the six
+  families — chat, instruction, honesty, language, maths, identity — with at
+  least one example per family and proportional quotas; `sft` prints the
+  validation family counts. `sft` also draws `SFT_REPLAY` (0.15, `--replay`) of
+  its microbatches as raw windows from `data/train.bin` with a separate
+  seed-derived RNG stream, mirroring the format stage — this is what keeps the
+  base distribution (and wikitext/lambada) from collapsing during SFT. Validation
+  loss is weighted by supervised tokens, AdamW applies weight decay only to
+  matrices (`ndim >= 2`), and both `pretrain`/`midtrain`/`sft` seed
+  Python/NumPy/torch/CUDA with `seed_all` (default 1234, `--seed` / `PETAL_SEED`),
+  saved in checkpoints and checked on `--resume`. Identity-leaky assistant turns
+  are dropped everywhere, including inside multi-turn conversations.
+- `chat.py` decoding defaults are bounded on purpose: `repetition_penalty` 1.15 is
+  applied only to the last 128 generated tokens, repeated 4-grams are blocked
+  within generated tokens, generation stops on `\nUser:` / `\nSystem:` or EOS, and
+  the new-token cap is 256. The frozen `chat` suite deliberately runs raw greedy
+  (no penalties) so its numbers measure the model; `petal-eval diagnose` compares
+  both profiles. `export` writes the same numbers to `generation_config.json`
+  (`no_repeat_ngram_size: 4`, `max_new_tokens: 256`); Hugging Face applies its
+  penalty and n-gram blocking to the whole prompt-plus-generated sequence.
 - SFT masks everything that is not an answer (system header, questions) with labels
   `-100` and pads with the `<eos>` id, because the tokenizer only defines `<eos>` as a
   special token. Multi-turn conversations supervise every assistant turn and close

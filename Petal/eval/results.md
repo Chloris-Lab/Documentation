@@ -46,6 +46,23 @@ The `chat` suite additionally has frozen inputs in `suites/chat/*.jsonl` and its
 `vectors.json`. The first run of a suite on a model creates the directory; no
 chat results are required for a report of `small_lm`, and vice versa.
 
+## Diagnostics
+
+`petal-eval diagnose MODEL` writes a different layout, next to the suite runs
+and never overwritten:
+
+```
+results/<model>/diagnostics/<timestamp>/
+    diagnostics.json    meta + profiles (settings, summary, per-item records)
+    meta.json           model entry, fingerprint, device, seed, max tokens, hashes
+    report.md           metric table, accuracy by category, families, paired honesty
+```
+
+`diagnostics.json` keeps the generated text, the end reason (`eos`, `stop` or
+`limit`), the score under the item's check and the per-item metrics. The default
+profiles are `greedy` (raw greedy) and `cli` (the `chat.py` defaults); the
+diagnostic set is frozen by `diagnostics_sha256` in `meta.json`.
+
 ## Tests
 
 `uv run pytest` runs the adapter against hand computations, inside the real `lm-eval`

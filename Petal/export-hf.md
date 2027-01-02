@@ -99,11 +99,20 @@ Assistant exports write `generation_config.json` aligned with `chat.py`:
   "temperature": 0.7,
   "top_k": 40,
   "repetition_penalty": 1.15,
-  "max_new_tokens": 512,
+  "no_repeat_ngram_size": 4,
+  "max_new_tokens": 256,
   "eos_token_id": 0,
   "pad_token_id": 0
 }
 ```
+
+The native `chat.py` applies `repetition_penalty` only to the recent window of
+128 generated tokens (not the prompt or the whole history), blocks repeated
+4-grams within generated tokens, and stops on `\nUser:` / `\nSystem:` or EOS;
+its new-token cap is 256. Hugging Face `generate()` applies `repetition_penalty`
+and `no_repeat_ngram_size` to the whole prompt-plus-generated sequence and has
+no built-in stop strings, so the exported settings match the CLI defaults but
+are not token-identical without the same stop handling in the client.
 
 Base exports omit these assistant defaults and keep the model defaults.
 
@@ -126,7 +135,8 @@ Hugging Face generation/inference:
   `_tied_weights_keys = {"head.weight": "emb.weight"}`, so reload preserves
   `head.weight is emb.weight`.
 - `GenerationMixin` provides `generate()` with the usual cache, `max_new_tokens`,
-  `do_sample`, `temperature`, `top_k` and `repetition_penalty` controls.
+  `do_sample`, `temperature`, `top_k`, `repetition_penalty` and
+  `no_repeat_ngram_size` controls.
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -163,7 +173,10 @@ A Petal 1 (`petal-1-150M`) card should state:
 - **Prompt format**: the `System:` / `User:` / `Assistant:` template above with the
   default persona and injected current date; `chat_template.jinja` matches it.
 - **Generation defaults**: `chat.py` values listed above (temperature 0.7, top-k 40,
-  repetition penalty 1.15, max 512 new tokens) or the model's own `generation_config.json`.
+  repetition penalty 1.15 over a recent 128-token window, no-repeat 4-grams,
+  stop on `\nUser:` / `\nSystem:`, max 256 new tokens; the export's
+  `generation_config.json` carries the same numbers except the native window) or
+  the model's own `generation_config.json`.
 - **The base model** (under `base/`): same architecture and pretraining, raw completion
   without a chat template or assistant sampling defaults; load with `subfolder="base"`.
 - **Limitations**: limited factual recall at ~150M parameters, English only, basic

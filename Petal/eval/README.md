@@ -37,10 +37,16 @@ only means adding an entry to `models.yaml`.
 - `chat` — a frozen held-out chat suite of 198 prompts in `suites/chat/*.jsonl`,
   across seven tasks (`identity`, `format`, `arithmetic`, `word_problems`,
   `dates`, `uncertainty`, `conversation`). Prompts use the exact training format,
-  greedy decoding is deterministic and capped at 128 new tokens, and checks
-  extract and verify answers robustly. Its files are frozen by `data_sha256` in
-  the run metadata and suite signature. See
-  [Protocol](protocol.md#suite-chat) for details.
+  greedy decoding is deterministic and capped at 128 new tokens (raw greedy, no
+  repetition penalties or n-gram blocking), and checks extract and verify answers
+  robustly. Its files are frozen by `data_sha256` in the run metadata and suite
+  signature. See [Protocol](protocol.md#suite-chat) for details.
+- **Behavioural diagnostics** — a frozen held-out set in
+  `suites/diagnostics/behaviour.jsonl` (60 items: loops, maths, language, logic,
+  paired honesty, instructions) used by `petal-eval diagnose MODEL`, which compares
+  raw greedy with the CLI default decoding and reports repetition, concision,
+  instruction-following, honesty and basics metrics. See
+  [Workflow](workflow.md) and [Results](results.md#diagnostics).
 
 ## Commands
 
@@ -53,6 +59,7 @@ uv run petal-eval run small_lm --all --device cuda
 uv run petal-eval run chat --all --device cuda --allow-unpinned
 uv run petal-eval report small_lm
 uv run petal-eval report chat
+uv run petal-eval diagnose petal-1-150M --device cuda
 uv run pytest
 ```
 

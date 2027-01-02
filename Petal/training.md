@@ -23,9 +23,11 @@ uv run chat
 | `uv run export [checkpoint] [--out dir]`                 | Exports a checkpoint to Hugging Face format                                   | [Export](export-hf.md)                  |
 
 `heldout` is the check that says whether a recipe actually improved: it generates
-greedy answers on problems drawn with a different seed than the SFT mix (bare
+raw greedy answers on problems drawn with a different seed than the SFT mix (bare
 arithmetic and narrative word problems), on dated system prompts, and on the
-instruction-style prompts of `system_prompts.VARIATIONS` plus the uncertainty pairs.
+instruction-style prompts held out in `system_prompts.VARIATIONS` plus the
+uncertainty pairs (the training mix uses paraphrased instruction variants and the
+honesty generator instead of these exact prompts).
 It prints accuracy per operation (`add`, `sub`, `mul`, `div`), the exact-match rate of
 word problems and dates, and a style score that compares the shape of the answer
 (one sentence, three bullets, five numbered items) with the shape of the reference.
@@ -46,12 +48,24 @@ Every training detail is given on the command line, never hidden in the code:
   passes the run makes over it. It also reports `bits/byte` next to every validation
   loss (loss is in nats/token, so it cannot be compared across tokenizers).
 - `sft` takes `--lr-max`, `--lr-min`, `--warmup`, `--replay`, `--ai-share`,
-  `--math-share` and `--seed` (defaults: 1e-4 / 1e-5 / 100 / 0.15 / 0.15 / 0.3 / 1234;
-  `cloud/run.sh` spells the same values out via `SFT_LR_MAX`, `SFT_LR_MIN`,
-  `SFT_LR_WARMUP`, `SFT_REPLAY`, `SFT_AI_SHARE`, `SFT_MATH_SHARE`, `PETAL_SEED`).
-  Shares are fractions of supervised tokens, must lie in `[0, 1)`, and define the
-  caps on AI-written alpaca and synthetic maths; each run prints the realized
-  token shares and replay counts, not just the requested fractions.
+  `--math-share`, `--instruction-share`, `--honesty-share`, `--language-share` and
+  `--seed` (defaults: 1e-4 / 1e-5 / 100 / 0.15 / 0.15 / 0.20 / 0.12 / 0.06 / 0.08 /
+  1234; `cloud/run.sh` spells the same values out via `SFT_LR_MAX`, `SFT_LR_MIN`,
+  `SFT_LR_WARMUP`, `SFT_REPLAY`, `SFT_AI_SHARE`, `SFT_MATH_SHARE`,
+  `SFT_INSTRUCTION_SHARE`, `SFT_HONESTY_SHARE`, `SFT_LANGUAGE_SHARE`, `PETAL_SEED`).
+  Shares are fractions of supervised tokens, must lie in `[0, 1)`, and cap the AI
+  alpaca and the maths, instruction/style, honesty and language families (existing
+  members of a family count toward its cap); each run prints the realized token
+  shares by group and replay counts, not just the requested fractions. Validation
+  (500 examples) is stratified across the six families (chat, instruction, honesty,
+  language, maths, identity) and its family counts are printed.
+- `chat` decoding defaults and the frozen `chat` suite differ on purpose: `chat`
+  uses temperature 0.7, top-k 40, repetition penalty 1.15 on the last 128 generated
+  tokens, blocks repeated 4-grams within generated tokens, stops on `\nUser:` /
+  `\nSystem:` or EOS and caps new tokens at 256 (`export` writes the same numbers to
+  `generation_config.json`). The frozen `chat` suite runs raw greedy (no penalties,
+  128 new tokens) to measure the model; `petal-eval diagnose` runs both profiles and
+  reports repetition, concision, instruction-following, honesty and basics metrics.
 - The per-size values in `pretrain.py` (`HPARAMS` and the `PRESETS`) are only
   fallbacks; `cloud/run.sh` spells every value out explicitly in the commands it
   launches.
