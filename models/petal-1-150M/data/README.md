@@ -48,7 +48,7 @@ Prepared by `prep` with the `digit32k` tokenizer (`data/meta.json` of the run):
 ## SFT mix
 
 All English. The human-written sources are downloaded from Hugging Face; the filter and
-the caps are in `sft_filter.py`, `sft_mix.py` and `data/`.
+the filter is in `data/filters.py`, the mix in `data/mix/`, and the generators in `data/generators/`.
 
 - **Dolly-15k** — questions and answers, with and without context (the context variant
   is Petal 1 only).
@@ -62,11 +62,11 @@ the caps are in `sft_filter.py`, `sft_mix.py` and `data/`.
 - **Synthetic generators** (`data/generators/`, deterministic by seed):
   arithmetic and short maths (tables 1–12 held to ~10% of the math mix, add/sub with
   rounding echo, products split by factor, exact divisions, narrative word problems,
-  short logic, mini-skills), instructions (24,000 requested), honesty/grounding
-  (20,000), language (up to 10,297 unique prompts).
-- **Identity and system prompts** — `identity.py` (identity, small talk, limits, plain
-  arithmetic) and `data/system_prompts.py` (default system prompt with date, format
-  variations, paraphrases, dates over 2024–2027).
+  short logic, mini-skills), instructions (24,000), honesty/grounding (20,000),
+  language (12,000), each drawn with fixed per-family quotas.
+- **Identity and system prompts** — `data/identity.py` (identity, small talk, limits,
+  plain arithmetic) and `data/system_prompts.py` (default system prompt with date,
+  format variations, paraphrases, dates over 2024–2027).
 
 Caps, all as shares of **supervised tokens**:
 

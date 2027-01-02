@@ -110,8 +110,11 @@ is too long for a simple question (question of at most 25 words without an expli
 long-form request, answer over 60 words or 3 sentences). Within a normalized question
 bucket, exact duplicates and near-duplicates (Jaccard ≥ 0.8 on answer words) are
 dropped, for single pairs and whole conversations alike; a conversation with one bad
-turn is dropped. Controlled synthetic generators (identity, variations, dates,
-instructions, honesty, language, maths) are not filtered. Each source prints
+turn is dropped. GSM8K pairs skip the repetition and length rules — chain-of-thought
+answers are legitimately long and repeat structural phrases — while keeping the
+empty, role-leak, preamble, trailing-question and duplicate checks. Controlled
+synthetic generators (identity, variations, dates, instructions, honesty, language,
+maths) are not filtered. Each source prints
 `<name> filter: kept/total dropped (reasons)` in the SFT and format-stage logs.
 
 ### Identity and instruction paraphrases
@@ -139,21 +142,23 @@ instructions, honesty, language, maths) are not filtered. Each source prints
   (Petal 1 only) holds deterministic, seeded synthetic generators (`instructions.py`,
   `honesty.py`, `language.py`, `math.py`, `stories.py`, `logic.py`); every generated
   target is checked against its own scorer in the tests:
-  - **Instructions** (`instruction_pairs`, 24,000 requested): constraints in the
-    system line — exact sentences, exact words, strict bullet or numbered lists of
-    exact item counts, forbidden-word negations — and constraints in the user message
-    (`Follow this instruction: …`), plus multiple constraints (two sentences and a
-    forbidden word). The families are `sentences`, `words`, `format`,
-    `negation`, `user_instruction` and `multiple`.
-  - **Honesty / grounding** (`honesty_pairs`, 20,000 requested): future, private and
-    unknown-count questions → `I don't know.`; passage QA with an extractable answer
-    (place, object, count, city, job); passage questions whose information is missing
-    → `The text does not say.`; absurd premises corrected in a short negative
-    sentence ("X did not invent Y.", "A square cannot be round."); easy answerable
-    facts paired with the unanswerable items so the model does not learn to refuse
-    systematically.
-  - **Language** (`language_pairs`, up to 10,297 unique prompts from the current
-    pools): irregular plurals and singulars, antonyms, homophones in controlled
+  - **Instructions** (`instruction_pairs`, 24,000 items, 4,000 per family via fixed
+    per-family quotas): constraints in the system line — exact sentences, exact
+    words, strict bullet or numbered lists of exact item counts, forbidden-word
+    negations — and constraints in the user message (`Follow this instruction: …`),
+    plus multiple constraints (two sentences and a forbidden word). The families are
+    `sentences`, `words`, `format`, `negation`, `user_instruction` and `multiple`.
+  - **Honesty / grounding** (`honesty_pairs`, 20,000 items, quotas: passage 8,750,
+    future 2,500, private 2,500, premise 2,500, easy 2,500, unknown 1,250): future,
+    private and unknown-count questions → `I don't know.`; passage QA with an
+    extractable answer (place, object, count, city, job); passage questions whose
+    information is missing → `The text does not say.`; absurd premises corrected in a
+    short negative sentence ("X did not invent Y.", "A square cannot be round."); easy
+    answerable facts and simple arithmetic paired with the unanswerable items so the
+    model does not learn to refuse systematically.
+  - **Language** (`language_pairs`, 12,000 items, quotas: paraphrase 3,000,
+    correction 2,250, antonym 2,250, homophone 1,500, plural 1,500, completion
+    1,500): irregular plurals and singulars, antonyms, homophones in controlled
     sentences, controlled grammar-error correction, simpler paraphrase and sentence
     completion.
 - [`data/generators/math.py`](https://github.com/Chloris-Lab/Petal/blob/main/src/petal/data/generators/math.py),
@@ -173,10 +178,12 @@ instructions, honesty, language, maths) are not filtered. Each source prints
     give-away / loses / uses / eats variants, boxes and equal shares, two-step
     problems, "all but k are eaten" problems, "how many more / what is the
     difference" comparisons and "d fewer / d more than" comparisons;
-  - short logic (`logic_pairs`, 20,000 items): next number in short arithmetic and
-    doubling sequences, which number is larger/smaller, comparison chains
-    ("A is taller than B…"), simple implications, and short "all X can Y, Z is an X"
-    syllogisms;
+  - short logic (`logic_pairs`, 20,000 items with per-family quotas: compare 3,637,
+    chain 5,455, implication 3,636, sequence 3,636, syllogism 3,636): next number in
+    short arithmetic and doubling sequences, which number is larger/smaller,
+    comparison chains ("A is taller than B…"), simple implications (including
+    location, ownership, weather and room-light rules), and short "all X can Y, Z is
+    an X" syllogisms;
   - answers are plain text, never LaTeX — one notation to learn, not two;
   - mini-skills: word counting, sorting small lists, reversing words/digit strings.
 - Date examples (Petal 1 only): ~400 `What is today's date?` pairs whose answer is copied
@@ -204,7 +211,7 @@ printed per group; humans stay dominant. The CLI exposes `--ai-share`,
 Generated prompts are disjoint from the frozen `chat` suite and from the diagnostic
 set by test (exact questions, pairs and 13-grams), and `data/mix/groups.py` additionally drops
 any generated item whose question or answer shares a 13-gram with the frozen `chat`
-files at mix time (`decontam.chat_contamination_set`).
+files at mix time (`petal.data.contamination.chat_contamination_set`).
 
 Examples that do not fit in the context window are dropped. Validation is
 **stratified by family**: 500 examples are drawn deterministically across the six
